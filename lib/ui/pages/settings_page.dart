@@ -1,0 +1,2019 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/app_info.dart';
+import '../../core/app_theme.dart';
+import '../../providers/settings_provider.dart';
+import '../../providers/student_provider.dart';
+import '../../services/export_service.dart';
+import '../../services/file_exchange_service.dart';
+import '../../services/report_export_service.dart';
+import '../dialogs/class_manage_dialog.dart';
+import '../dialogs/confirm_dialog.dart';
+import '../dialogs/csv_import_dialog.dart';
+import '../responsive.dart';
+import '../widgets/common.dart';
+
+/// 系统设置页：及格线、主题、数据管理与关于信息。
+///
+/// 宽屏为左右两栏（及格线/主题 + 数据/关于），窄屏改为单列上下堆叠。
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key, this.onOpenManage});
+
+  /// 打开「课程与考试」管理页的回调。
+  ///
+  /// 移动端底部导航只放 5 个入口，课程与考试折叠在设置页，
+  /// 由本卡片进入；桌面端侧边栏已有独立入口，回调可为空。
+  final VoidCallback? onOpenManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<StudentProvider>();
+    final settings = context.watch<SettingsProvider>();
+    final scheme = Theme.of(context).colorScheme;
+    final compact = context.isCompactLayout;
+
+    final leftColumn = Column(
+      children: [
+        if (onOpenManage != null) ...[
+          _ManageEntryCard(onTap: onOpenManage!),
+          const SizedBox(height: 16),
+        ],
+        const _ClassEntryCard(),
+        const SizedBox(height: 16),
+        _ThemeCard(settings: settings),
+        const SizedBox(height: 16),
+        _PassingLineCard(provider: provider),
+        const SizedBox(height: 16),
+        const _PrivacyCard(),
+      ],
+    );
+    final rightColumn = Column(
+      children: [
+        _DataCard(provider: provider),
+        const SizedBox(height: 16),
+        _AboutCard(provider: provider),
+      ],
+    );
+
+    return SingleChildScrollView(
+      padding: context.pagePadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SettingsHero(provider: provider, settings: settings),
+          const SizedBox(height: 16),
+          if (compact)
+            Column(
+              children: [leftColumn, const SizedBox(height: 16), rightColumn],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: leftColumn),
+                const SizedBox(width: 16),
+                Expanded(flex: 2, child: rightColumn),
+              ],
+            ),
+          const SizedBox(height: 16),
+          Text(
+            '提示：及格线修改后立即重算等级、及格率、优秀率与预警结果，并写入本地配置；'
+            '重启应用后仍然生效。验收演示时可将及格线由 60 调整为 65，观察不及格人数与等级变化。',
+            style: TextStyle(
+              fontSize: 10.5,
+              height: 1.6,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 设置页顶部概览：用一组「当前策略」标签让页面有明确的开场。
+class _SettingsHero extends StatelessWidget {
+  const _SettingsHero({required this.provider, required this.settings});
+
+  final StudentProvider provider;
+  final SettingsProvider settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    final compact = context.isCompactLayout;
+    final themeLabel = settings.appearanceLabel;
+    final badges = <Widget>[
+      _settingBadge(
+        context,
+        Icons.rule_rounded,
+        '及格线 ${provider.passingLine.toStringAsFixed(0)} 分',
+        scheme.primary,
+      ),
+      _settingBadge(
+        context,
+        Icons.palette_outlined,
+        themeLabel,
+        scheme.primary,
+      ),
+      _settingBadge(
+        context,
+        Icons.storage_rounded,
+        '本地 SQLite',
+        palette.success,
+      ),
+    ];
+    return Container(
+      padding: EdgeInsets.all(compact ? 16 : 20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary.withValues(alpha: 0.10),
+            scheme.secondary.withValues(alpha: 0.045),
+            scheme.surface.withValues(alpha: 0.20),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.14)),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final intro = Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      scheme.primary.withValues(alpha: 0.20),
+                      scheme.secondary.withValues(alpha: 0.10),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.14),
+                  ),
+                ),
+                child: Icon(
+                  Icons.tune_rounded,
+                  size: 22,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '按你的教学规则工作',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.1,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '及格线、外观与数据策略均保存在本机，修改后立即生效。',
+                      style: TextStyle(
+                        fontSize: compact ? 10 : 11,
+                        height: 1.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+          if (constraints.maxWidth < 720) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                intro,
+                const SizedBox(height: 12),
+                Wrap(spacing: 7, runSpacing: 7, children: badges),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: intro),
+              const SizedBox(width: 20),
+              Wrap(spacing: 7, runSpacing: 7, children: badges),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _settingBadge(
+    BuildContext context,
+    IconData icon,
+    String label,
+    Color color,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color?.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: color.withValues(alpha: 0.16)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurface.withValues(alpha: 0.88),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 及格线设置。
+class _PassingLineCard extends StatelessWidget {
+  const _PassingLineCard({required this.provider});
+
+  final StudentProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    final line = provider.passingLine;
+    final passAt60 = provider.analyses.where((a) => a.average >= 60).length;
+    final passAtLine = provider.analyses.where((a) => a.average >= line).length;
+    final dCount = provider.analyses
+        .where((a) => a.average >= line && a.average < 70)
+        .length;
+    final fCount = provider.analyses.where((a) => a.average < line).length;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: '及格线设置',
+            subtitle:
+                '作用于「${provider.currentExam?.name ?? '当前考试'}」；'
+                '等级规则：A≥90、B≥80、C≥70、D≥及格线、F<及格线',
+            icon: Icons.rule_rounded,
+            trailing: Pill(
+              label: '当前 ${line.toStringAsFixed(0)} 分',
+              color: scheme.primary,
+              filled: true,
+            ),
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final sliderRow = Row(
+                children: [
+                  Text(
+                    '50',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: line,
+                      min: 50,
+                      max: 70,
+                      divisions: 20,
+                      label: '${line.toStringAsFixed(0)} 分',
+                      onChanged: (value) =>
+                          provider.setPassingLine(value.roundToDouble()),
+                    ),
+                  ),
+                  Text(
+                    '70',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              );
+              final presetChips = Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final preset in [60.0, 65.0])
+                    ChoiceChip(
+                      label: Text('${preset.toStringAsFixed(0)} 分'),
+                      selected: (line - preset).abs() < 0.01,
+                      onSelected: (_) => provider.setPassingLine(preset),
+                    ),
+                ],
+              );
+              // 窄屏：滑块与预设按钮分两行，避免挤出可用宽度
+              if (constraints.maxWidth < 430) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [sliderRow, const SizedBox(height: 6), presetChips],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: sliderRow),
+                  const SizedBox(width: 12),
+                  presetChips,
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.045),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.13)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _impactItem(
+                    context,
+                    '及格人数',
+                    '$passAtLine / ${provider.analyses.length}',
+                    scheme.primary,
+                  ),
+                ),
+                _divider(scheme),
+                Expanded(
+                  child: _impactItem(
+                    context,
+                    'D 等级人数',
+                    '$dCount 人',
+                    palette.gold,
+                  ),
+                ),
+                _divider(scheme),
+                Expanded(
+                  child: _impactItem(
+                    context,
+                    'F 等级人数',
+                    '$fCount 人',
+                    palette.danger,
+                  ),
+                ),
+                _divider(scheme),
+                Expanded(
+                  child: _impactItem(
+                    context,
+                    '相对 60 分',
+                    '${passAtLine - passAt60 >= 0 ? '+' : ''}${passAtLine - passAt60} 人',
+                    passAtLine >= passAt60 ? palette.success : palette.danger,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 14,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '边界说明：59.9 分判为 F（不及格），60 分判为 D（及格），差异来自“≥”比较；'
+                  '若把及格线改为 65，则 63 分的学生由 D 变为 F。',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    height: 1.6,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _divider(ColorScheme scheme) => Container(
+    width: 1,
+    height: 30,
+    color: scheme.outlineVariant.withValues(alpha: 0.6),
+  );
+
+  Widget _impactItem(
+    BuildContext context,
+    String label,
+    String value,
+    Color color,
+  ) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 外观主题：两套浅色系配色 + 明暗模式。
+///
+/// 配色卡不是简单的色块，而是用该风格的真实色板画出迷你界面：
+/// 侧边栏、渐变主视觉、卡片和柱状图都会随配色变化，
+/// 用户不必先切换就能直观看出「晴空蓝」与「丁香紫」的整体差异。
+class _ThemeCard extends StatelessWidget {
+  const _ThemeCard({required this.settings});
+
+  final SettingsProvider settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: '外观主题',
+            subtitle: '靛蓝 / 杏桃 / 浅蓝 / 浅紫四套色系，选择后立即生效并保存到本机',
+            icon: Icons.palette_outlined,
+            trailing: Pill(
+              label: settings.appearanceLabel,
+              color: scheme.primary,
+              filled: true,
+            ),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // 宽屏一行四张；手机竖屏两列两行；极窄屏单列。
+              final columns = constraints.maxWidth >= 620
+                  ? 4
+                  : (constraints.maxWidth >= 340 ? 2 : 1);
+              const gap = 10.0;
+              final itemWidth =
+                  (constraints.maxWidth - gap * (columns - 1)) / columns;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final style in AppThemeStyle.values)
+                    SizedBox(
+                      width: itemWidth,
+                      child: _ThemeStyleOption(
+                        style: style,
+                        settings: settings,
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 1,
+            color: scheme.outlineVariant.withValues(alpha: 0.55),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Icon(
+                Icons.brightness_6_outlined,
+                size: 15,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                '明暗模式',
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              Text(
+                settings.themeLabel,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Row(
+            children: [
+              _modeOption(
+                context,
+                ThemeMode.light,
+                Icons.light_mode_outlined,
+                '浅色',
+              ),
+              const SizedBox(width: 8),
+              _modeOption(
+                context,
+                ThemeMode.dark,
+                Icons.dark_mode_outlined,
+                '深色',
+              ),
+              const SizedBox(width: 8),
+              _modeOption(
+                context,
+                ThemeMode.system,
+                Icons.brightness_auto_outlined,
+                '跟随系统',
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '四套配色都提供完整的浅色与深色版本；切换后侧边栏、图表、成绩单与弹窗会同步换色，'
+            '选择会写入本地配置，重启后仍然保持。',
+            style: TextStyle(
+              fontSize: 10,
+              height: 1.6,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _modeOption(
+    BuildContext context,
+    ThemeMode mode,
+    IconData icon,
+    String label,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final selected = settings.themeMode == mode;
+    return Expanded(
+      child: InkWell(
+        onTap: () => settings.setThemeMode(mode),
+        borderRadius: BorderRadius.circular(11),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? scheme.primary.withValues(alpha: 0.10)
+                : scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.46)
+                  : scheme.outlineVariant,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 15,
+                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? scheme.primary : scheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 单张配色卡：迷你界面预览 + 名称 + 选中标识 + 品牌渐变条。
+class _ThemeStyleOption extends StatelessWidget {
+  const _ThemeStyleOption({required this.style, required this.settings});
+
+  final AppThemeStyle style;
+  final SettingsProvider settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final preview = AppPalette.preview(style);
+    final selected = settings.themeStyle == style;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${style.label} ${style.colorName}',
+      child: InkWell(
+        onTap: () => settings.setThemeStyle(style),
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: selected
+                ? scheme.primary.withValues(alpha: 0.055)
+                : scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.62)
+                  : scheme.outlineVariant,
+              width: selected ? 1.6 : 1,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: scheme.primary.withValues(alpha: 0.16),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _MiniThemePreview(palette: preview),
+              const SizedBox(height: 9),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          style.label,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${style.colorName} · ${style.englishName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 9.2,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: selected ? scheme.primary : Colors.transparent,
+                      border: Border.all(
+                        color: selected
+                            ? scheme.primary
+                            : scheme.outline.withValues(alpha: 0.55),
+                        width: 1.3,
+                      ),
+                    ),
+                    child: selected
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 12,
+                            color: Colors.white,
+                          )
+                        : null,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Container(
+                height: 5,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: preview.brandGradient),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 用真实色板绘制的迷你界面：侧边栏 + 顶部栏 + 两张卡片 + 柱状图。
+///
+/// 只使用 [AppPalette] 中的颜色，不依赖当前主题，
+/// 因此无论当前是浅蓝还是浅紫、浅色还是深色，预览都稳定对应目标风格。
+class _MiniThemePreview extends StatelessWidget {
+  const _MiniThemePreview({required this.palette});
+
+  final AppPalette palette;
+
+  static const Color _ink = Color(0xFF1B2440);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 94,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: palette.heroGradient,
+                ),
+              ),
+            ),
+            Positioned(
+              right: -20,
+              top: -26,
+              child: Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: palette.heroGlow.withValues(alpha: 0.16),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  padding: const EdgeInsets.fromLTRB(6, 7, 6, 7),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: palette.sidebarGradient),
+                    border: Border(
+                      right: BorderSide(color: palette.sidebarBorder),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: palette.brandGradient,
+                          ),
+                          borderRadius: BorderRadius.circular(3.5),
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      for (var i = 0; i < 4; i++) ...[
+                        Container(
+                          width: i == 0 ? 23 : 18,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: i == 0
+                                ? palette.style.primary.withValues(alpha: 0.85)
+                                : palette.style.primary.withValues(alpha: 0.28),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                      ],
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(7, 7, 7, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: _ink.withValues(alpha: 0.52),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.88),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _miniCard(
+                                palette.style.primary,
+                                trailing: palette.navAccents[1],
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: _miniCard(
+                                palette.navAccents[3],
+                                trailing: palette.navAccents[2],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(5, 4, 5, 3),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.78),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                for (var i = 0; i < 5; i++) ...[
+                                  Expanded(
+                                    child: Container(
+                                      height: const [
+                                        7.0,
+                                        13.0,
+                                        10.0,
+                                        17.0,
+                                        14.0,
+                                      ][i],
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.bottomCenter,
+                                          end: Alignment.topCenter,
+                                          colors: [
+                                            palette.navAccents[i].withValues(
+                                              alpha: 0.92,
+                                            ),
+                                            palette.navAccents[i].withValues(
+                                              alpha: 0.52,
+                                            ),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          1.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (i < 4) const SizedBox(width: 3),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _miniCard(Color accent, {required Color trailing}) {
+    return Container(
+      height: 26,
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.86),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 2.5),
+              Expanded(
+                child: Container(
+                  height: 2.6,
+                  decoration: BoxDecoration(
+                    color: _ink.withValues(alpha: 0.40),
+                    borderRadius: BorderRadius.circular(1.3),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Container(
+                width: 15,
+                height: 3.2,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(1.6),
+                ),
+              ),
+              const Spacer(),
+              Container(
+                width: 6,
+                height: 2.6,
+                decoration: BoxDecoration(
+                  color: trailing.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(1.3),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 本地优先与隐私说明：补全左列底部，同时让设置页的“本机数据”语义更完整。
+class _PrivacyCard extends StatelessWidget {
+  const _PrivacyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    return AppCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: palette.brandGradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(
+              Icons.shield_outlined,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '本地优先 · 隐私安全',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '学生、成绩与配置只保存在本机 SQLite，不联网上传；'
+                  '备份文件由你手动导出与保管。',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    height: 1.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 数据管理。
+class _DataCard extends StatelessWidget {
+  const _DataCard({required this.provider});
+
+  final StudentProvider provider;
+
+  Future<void> _export(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final path = await provider.exportCsv();
+      _showFilePath(messenger, path, title: '成绩单已导出', shareText: '学生成绩单 CSV');
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('导出失败：$e')));
+    }
+  }
+
+  Future<void> _importCsv(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await showCsvImportDialog(context);
+    if (result == null) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          '导入完成：新增 ${result.inserted} 人、更新 ${result.updated} 人、'
+          '跳过 ${result.skipped} 人、失败 ${result.failed} 行',
+        ),
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  Future<void> _backup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final path = await provider.createBackup();
+      _showFilePath(
+        messenger,
+        path,
+        title: 'JSON 备份已生成',
+        shareText: '学生成绩管理系统 JSON 备份',
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('备份失败：$e')));
+    }
+  }
+
+  Future<void> _openBackupCenter(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    List<BackupFileInfo> backups;
+    try {
+      backups = await context.read<StudentProvider>().listBackups();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('读取备份列表失败：$e')));
+      return;
+    }
+    if (!context.mounted) return;
+    final selected = await showDialog<BackupFileInfo>(
+      context: context,
+      builder: (dialogContext) => _BackupCenterDialog(backups: backups),
+    );
+    if (selected == null || !context.mounted) return;
+    await _restoreSelected(context, selected);
+  }
+
+  /// 恢复前先展示备份时间、数据量，再执行“安全备份 → 恢复”。
+  Future<void> _restoreSelected(
+    BuildContext context,
+    BackupFileInfo backup,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!backup.readable) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(backup.error ?? '该备份无法解析，未执行恢复')),
+      );
+      return;
+    }
+    final counts =
+        '${backup.studentCount ?? 0} 名学生 · '
+        '${backup.courseCount ?? 0} 门课程 · '
+        '${backup.examCount ?? 0} 场考试 · '
+        '${backup.scoreCount ?? 0} 条成绩';
+    final ok = await showConfirmDialog(
+      context,
+      title: '恢复备份：${_formatBackupTime(backup.modified)}',
+      message:
+          '将读取：${backup.fileName}\n'
+          '包含：$counts\n'
+          '覆盖当前全部学生、课程与成绩数据。确认后会先自动备份当前数据，再执行恢复。',
+      confirmText: '备份并恢复',
+      icon: Icons.restore_rounded,
+    );
+    if (!ok) return;
+    final safetyPath = await _safetyBackup(messenger, '恢复');
+    if (safetyPath == null) return;
+    final restoredPath = await context
+        .read<StudentProvider>()
+        .restoreBackupFromPath(backup.path);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('已从备份恢复：$restoredPath\n恢复前安全备份：$safetyPath'),
+        duration: const Duration(seconds: 8),
+      ),
+    );
+  }
+
+  String _formatBackupTime(DateTime time) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${time.year}-${two(time.month)}-${two(time.day)} '
+        '${two(time.hour)}:${two(time.minute)}:${two(time.second)}';
+  }
+
+  /// 选择设备上的任意 JSON 备份恢复（Android 走系统文件选择器）。
+  Future<void> _restoreFromFile(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final file = await FileExchangeService.pickJson();
+      if (file == null || !context.mounted) return;
+      final info = await context.read<StudentProvider>().inspectBackup(
+        file.path,
+      );
+      if (!context.mounted) return;
+      await _restoreSelected(context, info);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('恢复失败：$e')));
+    }
+  }
+
+  /// 显示文件路径；移动端提供“分享”，桌面端提供“打开所在文件夹”。
+  void _showFilePath(
+    ScaffoldMessengerState messenger,
+    String path, {
+    required String title,
+    required String shareText,
+  }) {
+    final canShare = FileExchangeService.canShare;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(canShare ? '$title，可分享到其他应用' : '$title：$path'),
+        duration: const Duration(seconds: 6),
+        action: canShare
+            ? SnackBarAction(
+                label: '分享',
+                onPressed: () async {
+                  try {
+                    await FileExchangeService.shareFile(path, text: shareText);
+                  } catch (e) {
+                    messenger.showSnackBar(SnackBar(content: Text('分享失败：$e')));
+                  }
+                },
+              )
+            : SnackBarAction(
+                label: '打开文件夹',
+                onPressed: () => ReportExportService.openInExplorer(path),
+              ),
+      ),
+    );
+  }
+
+  /// 危险操作前的最后防线：备份失败时返回 null，调用方必须停止后续写入。
+  Future<String?> _safetyBackup(
+    ScaffoldMessengerState messenger,
+    String operation,
+  ) async {
+    try {
+      return await provider.createBackup();
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('$operation已取消：安全备份失败（$e），原数据未修改')),
+      );
+      return null;
+    }
+  }
+
+  Future<void> _reset(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: '重置为演示数据',
+      message:
+          '将清空当前数据并重新写入 3 个班级、28 名学生、5 门课程、3 次考试的演示数据。\n'
+          '确认后会先自动留存当前数据的安全备份；备份失败则取消重置。',
+      confirmText: '备份并重置',
+      danger: true,
+      icon: Icons.settings_backup_restore_rounded,
+    );
+    if (!ok) return;
+    try {
+      final safetyPath = await _safetyBackup(messenger, '重置');
+      if (safetyPath == null) return;
+      await provider.resetDemoData();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('已重置为演示数据\n重置前安全备份：$safetyPath'),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('重置失败：$e')));
+    }
+  }
+
+  Future<void> _clear(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: '清空全部学生',
+      message:
+          '将删除数据库中全部学生与成绩记录（课程与考试场次保留）。\n'
+          '确认后会先自动留存安全备份；备份失败则取消清空。',
+      confirmText: '备份并清空',
+      danger: true,
+      icon: Icons.delete_forever_rounded,
+    );
+    if (!ok) return;
+    try {
+      final safetyPath = await _safetyBackup(messenger, '清空');
+      if (safetyPath == null) return;
+      await provider.clearAllData();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('已清空全部学生数据\n清空前安全备份：$safetyPath'),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('清空失败：$e')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeader(
+            title: '数据管理',
+            subtitle: '本地 SQLite 与 JSON 备份',
+            icon: Icons.storage_rounded,
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _pathRow(context, '数据库文件', provider.dataPath, isExport: false),
+                const SizedBox(height: 7),
+                _pathRow(
+                  context,
+                  '导出目录',
+                  provider.exportDirectory,
+                  isExport: true,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _action(
+            context,
+            Icons.file_download_outlined,
+            '导出成绩单（CSV）',
+            '含排名、各科成绩、等级与预警信息',
+            scheme.primary,
+            () => _export(context),
+          ),
+          _action(
+            context,
+            Icons.upload_file_rounded,
+            '从 CSV 导入成绩',
+            '可从设备选择 CSV，或读取导出目录中的成绩单',
+            scheme.primary,
+            () => _importCsv(context),
+          ),
+          _action(
+            context,
+            Icons.backup_outlined,
+            '生成 JSON 备份',
+            '保存完整的四表结构与全部成绩记录，可分享到其他应用',
+            palette.success,
+            () => _backup(context),
+          ),
+          _action(
+            context,
+            Icons.history_rounded,
+            '备份中心 / 恢复',
+            '查看备份时间、数据量与完整清单，再决定恢复',
+            scheme.secondary,
+            () => _openBackupCenter(context),
+          ),
+          if (FileExchangeService.canPick)
+            _action(
+              context,
+              Icons.file_open_outlined,
+              '选择备份文件恢复',
+              '从设备选择任意 JSON 备份，适合换机或从网盘恢复',
+              palette.navAccents[4],
+              () => _restoreFromFile(context),
+            ),
+          _action(
+            context,
+            Icons.settings_backup_restore_rounded,
+            '重置演示数据',
+            '恢复 3 个班级 · 28 名学生 × 5 门课程的初始数据',
+            palette.warning,
+            () => _reset(context),
+          ),
+          _action(
+            context,
+            Icons.delete_forever_rounded,
+            '清空全部学生',
+            '删除所有学生及成绩记录',
+            scheme.error,
+            () => _clear(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pathRow(
+    BuildContext context,
+    String label,
+    String path, {
+    required bool isExport,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              label,
+              style: TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant),
+            ),
+            const Spacer(),
+            IconButton(
+              tooltip: '复制完整路径',
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: path));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('完整路径已复制'),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.copy_rounded, size: 13),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Tooltip(
+          message: path,
+          child: Text(
+            _displayPath(path, isExport: isExport),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 10.5,
+              fontFamily: 'Consolas',
+              height: 1.35,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 设置页只显示用户可理解的路径；完整路径放在复制按钮和 Tooltip 中。
+  String _displayPath(String path, {required bool isExport}) {
+    final normalized = path.replaceAll('\\', '/');
+    if (normalized.contains('/data/user/') ||
+        normalized.contains('/data/data/')) {
+      return isExport
+          ? '应用私有目录 / files/export'
+          : '应用私有目录 / databases/student_score.db';
+    }
+    if (isExport) {
+      if (normalized.endsWith('/Documents/学生成绩管理系统')) {
+        return r'文档\学生成绩管理系统';
+      }
+      if (normalized.endsWith('/export')) return r'...\export';
+      return '.../${normalized.split('/').last}';
+    }
+    if (normalized.endsWith('/student_score.db')) {
+      return r'%APPDATA%\StudentScoreApp\student_score.db';
+    }
+    return normalized.split('/').last;
+  }
+
+  Widget _action(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String subtitle,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+        child: Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.09),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, size: 16, color: color),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 9.8,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 16,
+              color: scheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 班级管理入口：显示班级数量与当前班级，点击打开管理对话框。
+class _ClassEntryCard extends StatelessWidget {
+  const _ClassEntryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final provider = context.watch<StudentProvider>();
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => showClassManageDialog(context),
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: scheme.secondary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.groups_2_outlined,
+                    size: 20,
+                    color: scheme.secondary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '班级管理',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${provider.classes.length} 个班级 · 当前 '
+                        '${provider.selectedClassName}'
+                        '（${provider.selectedClassStudentCount} 人）',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 课程与考试管理入口（移动端折叠在设置页中的入口卡片）。
+class _ManageEntryCard extends StatelessWidget {
+  const _ManageEntryCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final provider = context.watch<StudentProvider>();
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.school_outlined,
+                    size: 20,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '课程与考试管理',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${provider.courses.length} 门课程 · '
+                        '${provider.exams.length} 场考试，可增删改与调整排序',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 备份中心：列出时间、数据量与大小，选中后才进入恢复确认。
+class _BackupCenterDialog extends StatelessWidget {
+  const _BackupCenterDialog({required this.backups});
+
+  final List<BackupFileInfo> backups;
+
+  String _time(DateTime time) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${time.year}-${two(time.month)}-${two(time.day)} '
+        '${two(time.hour)}:${two(time.minute)}:${two(time.second)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 560,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: context.palette.brandGradient,
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.history_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          '备份中心',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '选择要恢复的备份；恢复前会先自动备份当前数据',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '关闭',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (backups.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest.withValues(
+                      alpha: 0.4,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 28,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '还没有 JSON 备份',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: backups.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 6),
+                    itemBuilder: (context, index) {
+                      final backup = backups[index];
+                      final readable = backup.readable;
+                      return Material(
+                        color: scheme.surfaceContainerHighest.withValues(
+                          alpha: index == 0 ? 0.38 : 0.22,
+                        ),
+                        borderRadius: BorderRadius.circular(11),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(11),
+                          onTap: readable
+                              ? () => Navigator.pop(context, backup)
+                              : null,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 9,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  readable
+                                      ? Icons.restore_rounded
+                                      : Icons.error_outline_rounded,
+                                  size: 17,
+                                  color: readable
+                                      ? scheme.secondary
+                                      : scheme.error,
+                                ),
+                                const SizedBox(width: 9),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            _time(backup.modified),
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          if (index == 0) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 5,
+                                                    vertical: 1,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    scheme.secondaryContainer,
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
+                                              ),
+                                              child: Text(
+                                                '最近',
+                                                style: TextStyle(
+                                                  fontSize: 8.5,
+                                                  color: scheme
+                                                      .onSecondaryContainer,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        readable
+                                            ? '${backup.studentCount ?? 0} 学生 · '
+                                                  '${backup.courseCount ?? 0} 课程 · '
+                                                  '${backup.examCount ?? 0} 考试 · '
+                                                  '${backup.scoreCount ?? 0} 成绩 · '
+                                                  '${backup.sizeLabel}'
+                                            : (backup.error ?? '无法解析'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 9.5,
+                                          color: readable
+                                              ? scheme.onSurfaceVariant
+                                              : scheme.error,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  readable
+                                      ? Icons.chevron_right_rounded
+                                      : Icons.block_rounded,
+                                  size: 18,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Text(
+                    '共 ${backups.length} 份备份',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('关闭'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 关于信息。
+class _AboutCard extends StatelessWidget {
+  const _AboutCard({required this.provider});
+
+  final StudentProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeader(
+            title: '关于本系统',
+            subtitle: AppInfo.appNameEn,
+            icon: Icons.info_outline_rounded,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: palette.brandGradient,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.school_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${AppInfo.appName} v${AppInfo.version}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '构建号 ${AppInfo.build} · Flutter + Provider + SQLite',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          const SizedBox(height: 8),
+          const InfoLine(
+            label: '开发者',
+            value: '${AppInfo.developer}（${AppInfo.studentNo}）',
+          ),
+          const InfoLine(
+            label: '班级',
+            value: '${AppInfo.college} ${AppInfo.className}',
+          ),
+          const InfoLine(label: '课程', value: AppInfo.course),
+          const InfoLine(label: '指导教师', value: AppInfo.teacher),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final tech in [
+                'Flutter',
+                'Dart 3',
+                'Provider',
+                'SQLite',
+                'Material 3',
+                'CustomPainter',
+              ])
+                Pill(label: tech, color: scheme.primary),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '本系统为单机离线应用，不采集、不上传任何个人数据；'
+            '所有学生信息与成绩均保存在本机 SQLite 数据库文件中。',
+            style: TextStyle(
+              fontSize: 10,
+              height: 1.6,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

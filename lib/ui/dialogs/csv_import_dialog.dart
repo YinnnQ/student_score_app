@@ -1,0 +1,739 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/app_theme.dart';
+import '../../providers/student_provider.dart';
+import '../../services/csv_import_service.dart';
+import '../../services/export_service.dart';
+import '../../services/file_exchange_service.dart';
+import '../responsive.dart';
+import '../widgets/common.dart';
+
+/// 从 CSV 成绩单导入数据的对话框。
+///
+/// 流程：扫描导出目录中的 CSV → 选择文件 → 解析并逐行校验 →
+/// 预览有效行、已存在学号与错误行 → 选择覆盖/跳过策略 → 事务写入。
+///
+/// 宽屏为居中对话框，窄屏（Android）自动切换为全屏对话框；
+/// 预览表格在窄屏改为卡片列表，避免固定列宽横向溢出。
+class CsvImportDialog extends StatefulWidget {
+  const CsvImportDialog({super.key});
+
+  @override
+  State<CsvImportDialog> createState() => _CsvImportDialogState();
+}
+
+class _CsvImportDialogState extends State<CsvImportDialog> {
+  List<File> _files = const [];
+  File? _selected;
+  CsvParseResult? _parsed;
+  bool _loadingFiles = true;
+  bool _importing = false;
+  bool _overwrite = false;
+  String? _error;
+  int _existingCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFiles();
+  }
+
+  Future<void> _loadFiles() async {
+    setState(() {
+      _loadingFiles = true;
+      _error = null;
+    });
+    final files = await ExportService.listCsvFiles();
+    if (!mounted) return;
+    setState(() {
+      _files = files;
+      _loadingFiles = false;
+    });
+    if (files.isNotEmpty) {
+      await _select(files.first);
+    }
+  }
+
+  Future<void> _select(File file) async {
+    final provider = context.read<StudentProvider>();
+    setState(() {
+      _selected = file;
+      _parsed = null;
+      _error = null;
+    });
+    try {
+      final content = await file.readAsString();
+      final parsed = CsvImportService.parse(content, provider.courses);
+      var existing = 0;
+      // 与写库判重口径保持一致：按 students 表的学号判断，而不是当前考试有成绩的人。
+      for (final row in parsed.rows) {
+        if (provider.students.any((s) => s.studentNo == row.studentNo)) {
+          existing++;
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _parsed = parsed;
+        _existingCount = existing;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = '读取文件失败：$e');
+    }
+  }
+
+  /// 从系统文件选择器导入设备上的 CSV（Android 走 SAF，无需存储权限）。
+  Future<void> _pickExternalFile() async {
+    try {
+      final file = await FileExchangeService.pickCsv();
+      if (file == null || !mounted) return;
+      setState(() {
+        _files = <File>[
+          file,
+          ..._files.where((item) => item.path != file.path),
+        ];
+        _error = null;
+      });
+      await _select(file);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = '选择文件失败：$e');
+    }
+  }
+
+  Future<void> _import() async {
+    final parsed = _parsed;
+    final file = _selected;
+    if (parsed == null || parsed.rows.isEmpty || file == null) return;
+    final provider = context.read<StudentProvider>();
+    setState(() => _importing = true);
+    try {
+      final content = await file.readAsString();
+      final result = await provider.importCsv(
+        content: content,
+        overwrite: _overwrite,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(result);
+    } on AppException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _importing = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = '导入失败：$e';
+        _importing = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final size = MediaQuery.sizeOf(context);
+    final width = (size.width * 0.74).clamp(640.0, 820.0);
+    final height = (size.height * 0.86).clamp(540.0, 760.0);
+    return AppDialogFrame(
+      // 导入过程中禁止返回键关闭，避免事务执行到一半被中断
+      canPop: !_importing,
+      wideWidth: width,
+      wideHeight: height,
+      header: _header(scheme),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _filePicker(scheme),
+          const SizedBox(height: 14),
+          if (_loadingFiles)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 30),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 3)),
+            )
+          else if (_files.isEmpty)
+            EmptyState(
+              icon: Icons.file_open_outlined,
+              title: '还没有可导入的 CSV 成绩单',
+              message: '可从设备选择 CSV，或先在“系统设置—数据管理”中导出成绩单。',
+              action: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  if (FileExchangeService.canPick)
+                    FilledButton.tonalIcon(
+                      onPressed: _importing ? null : _pickExternalFile,
+                      icon: const Icon(Icons.folder_open_rounded, size: 16),
+                      label: const Text('从设备选择'),
+                    ),
+                  TextButton.icon(
+                    onPressed: _loadFiles,
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    label: const Text('刷新'),
+                  ),
+                ],
+              ),
+              compact: true,
+            )
+          else if (_error != null)
+            ErrorView(message: _error!, onRetry: _loadFiles)
+          else if (_parsed != null)
+            _preview(scheme, _parsed!),
+        ],
+      ),
+      footer: _footer(scheme),
+    );
+  }
+
+  Widget _header(ColorScheme scheme) {
+    final compact = context.isCompactLayout;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 24,
+        compact ? 14 : 20,
+        compact ? 6 : 16,
+        compact ? 12 : 16,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  scheme.primary,
+                  scheme.primary.withValues(alpha: 0.65),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.upload_file_rounded,
+              color: Colors.white,
+              size: 21,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '从 CSV 导入成绩',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '读取导出目录或从设备选择的成绩单，逐行校验后写入当前考试；已存在的学号可选择覆盖或跳过',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: _importing ? null : () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close_rounded, size: 20),
+            tooltip: '关闭',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filePicker(ColorScheme scheme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.folder_open_rounded, size: 16, color: scheme.primary),
+            const SizedBox(width: 6),
+            const Text(
+              '选择文件',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+            IconButton(
+              onPressed: _loadingFiles ? null : _loadFiles,
+              tooltip: '刷新导出目录',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (FileExchangeService.canPick) ...[
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _loadingFiles || _importing ? null : _pickExternalFile,
+              icon: const Icon(Icons.folder_open_rounded, size: 17),
+              label: const Text('从设备选择 CSV'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, AppBreakpoints.minTapTarget),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: scheme.outlineVariant.withValues(alpha: 0.7),
+            ),
+          ),
+          child: Column(
+            children: [
+              for (final file in _files.take(4))
+                InkWell(
+                  onTap: _importing ? null : () => _select(file),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _selected?.path == file.path
+                          ? scheme.primary.withValues(alpha: 0.07)
+                          : Colors.transparent,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: scheme.outlineVariant.withValues(alpha: 0.35),
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _selected?.path == file.path
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_off_rounded,
+                          size: 16,
+                          color: _selected?.path == file.path
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            file.uri.pathSegments.last,
+                            style: const TextStyle(fontSize: 12.5),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Text(
+                          '${(file.lengthSync() / 1024).toStringAsFixed(1)} KB',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (_files.length > 4)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              '仅显示最近 4 个 CSV，其余文件请在导出目录中查看',
+              style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _preview(ColorScheme scheme, CsvParseResult parsed) {
+    final existing = _existingCount;
+    final compact = context.isCompactLayout;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _stat(
+              scheme,
+              '有效行',
+              '${parsed.rows.length}',
+              context.palette.success,
+            ),
+            _stat(
+              scheme,
+              '错误行',
+              '${parsed.errors.length}',
+              context.palette.danger,
+            ),
+            _stat(scheme, '已存在学号', '$existing', context.palette.warning),
+            if (!compact)
+              Text(
+                '表头列：学号 / 姓名 / 年龄 / 班级 + 课程成绩',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // 窄屏：预览表格改为卡片行，只保留最关键的字段
+            if (constraints.maxWidth < 560) {
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: scheme.outlineVariant.withValues(alpha: 0.7),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    for (final row in parsed.rows.take(6))
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: scheme.outlineVariant.withValues(
+                                alpha: 0.35,
+                              ),
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    row.name,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${row.studentNo} · ${row.age} 岁 · ${row.className}',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              (row.scores.values.reduce((a, b) => a + b) /
+                                      row.scores.length)
+                                  .toStringAsFixed(2),
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Pill(label: '有效', color: context.palette.success),
+                          ],
+                        ),
+                      ),
+                    if (parsed.rows.length > 6)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          '…… 其余 ${parsed.rows.length - 6} 行将在导入时一并处理',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.7),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHighest.withValues(
+                        alpha: 0.4,
+                      ),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(12),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        _cell('学号', flex: 3, bold: true),
+                        _cell('姓名', flex: 2, bold: true),
+                        _cell('年龄', width: 48, bold: true, center: true),
+                        _cell('班级', flex: 3, bold: true, center: true),
+                        _cell('平均分', width: 62, bold: true, center: true),
+                        _cell('状态', width: 58, bold: true, center: true),
+                      ],
+                    ),
+                  ),
+                  for (final row in parsed.rows.take(6))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          _cell(row.studentNo, flex: 3),
+                          _cell(row.name, flex: 2),
+                          _cell('${row.age}', width: 48, center: true),
+                          _cell(row.className, flex: 3, center: true),
+                          _cell(
+                            (row.scores.values.reduce((a, b) => a + b) /
+                                    row.scores.length)
+                                .toStringAsFixed(2),
+                            width: 62,
+                            center: true,
+                          ),
+                          SizedBox(
+                            width: 58,
+                            child: Center(
+                              child: Pill(
+                                label: '有效',
+                                color: context.palette.success,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (parsed.rows.length > 6)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        '…… 其余 ${parsed.rows.length - 6} 行将在导入时一并处理',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+        if (parsed.errors.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: scheme.error.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: scheme.error.withValues(alpha: 0.25)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 15,
+                      color: scheme.error,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '有 ${parsed.errors.length} 行未通过校验（导入时自动跳过）',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.error,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                for (final e in parsed.errors.take(3))
+                  Text(
+                    '第 ${e.line} 行：${e.message}',
+                    style: TextStyle(
+                      fontSize: 10.8,
+                      height: 1.5,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          value: _overwrite,
+          onChanged: _importing ? null : (v) => setState(() => _overwrite = v),
+          title: const Text('覆盖已存在的学号', style: TextStyle(fontSize: 12.5)),
+          subtitle: Text(
+            _overwrite ? '将用文件中的姓名、年龄、班级与成绩覆盖原记录（仅当前考试）' : '已存在的学号将被跳过，只导入新学生',
+            style: TextStyle(fontSize: 10.8, color: scheme.onSurfaceVariant),
+          ),
+          secondary: Icon(
+            Icons.merge_type_rounded,
+            size: 18,
+            color: scheme.primary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _stat(ColorScheme scheme, String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(
+    String text, {
+    int? flex,
+    double? width,
+    bool bold = false,
+    bool center = false,
+  }) {
+    final child = Text(
+      text,
+      textAlign: center ? TextAlign.center : TextAlign.start,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 11.5,
+        fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
+    );
+    if (flex != null) return Expanded(flex: flex, child: child);
+    return SizedBox(width: width, child: child);
+  }
+
+  Widget _footer(ColorScheme scheme) {
+    final parsed = _parsed;
+    final canImport = parsed != null && parsed.rows.isNotEmpty && !_importing;
+    final compact = context.isCompactLayout;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 24,
+        10,
+        compact ? 14 : 24,
+        12,
+      ),
+      child: Row(
+        children: [
+          if (!compact) ...[
+            Icon(
+              Icons.shield_outlined,
+              size: 15,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                '导入在一个事务中完成，失败不会产生半条记录',
+                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ] else
+            const Spacer(),
+          TextButton(
+            onPressed: _importing ? null : () => Navigator.of(context).pop(),
+            child: const Text('取消'),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.icon(
+            onPressed: canImport ? _import : null,
+            icon: _importing
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.upload_rounded, size: 17),
+            label: Text(_importing ? '导入中…' : '开始导入'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 打开导入对话框，返回导入结果（取消时返回 null）。
+Future<CsvImportResult?> showCsvImportDialog(BuildContext context) {
+  return showDialog<CsvImportResult>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const CsvImportDialog(),
+  );
+}

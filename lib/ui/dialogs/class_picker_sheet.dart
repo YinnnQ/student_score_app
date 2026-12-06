@@ -1,0 +1,260 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/app_theme.dart';
+import '../../providers/student_provider.dart';
+import 'class_manage_dialog.dart';
+
+/// Android 班级切换底部弹层：全宽列表、人数、当前选中与管理入口。
+Future<void> showClassPickerSheet(BuildContext context) {
+  final hostContext = context;
+  return showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _ClassPickerSheet(hostContext: hostContext),
+  );
+}
+
+class _ClassPickerSheet extends StatelessWidget {
+  const _ClassPickerSheet({required this.hostContext});
+
+  final BuildContext hostContext;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<StudentProvider>();
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    final className = provider.selectedClassName;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.groups_2_outlined,
+                    size: 20,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '切换班级',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '当前 $className · ${provider.classes.length} 个班级',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: '关闭',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: (MediaQuery.sizeOf(context).height * 0.48).clamp(
+                  220.0,
+                  460.0,
+                ),
+              ),
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: provider.classes.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 7),
+                itemBuilder: (context, index) {
+                  final item = provider.classes[index];
+                  return _ClassOption(
+                    name: item.name,
+                    count: provider.studentCountOfClass(item.name),
+                    selected: item.name == className,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      provider.selectClass(item.name);
+                    },
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 2),
+            Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+            Material(
+              color: Colors.transparent,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                leading: Icon(
+                  Icons.settings_outlined,
+                  size: 20,
+                  color: palette.sidebarMuted,
+                ),
+                title: const Text(
+                  '管理班级',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  '新增、重命名或删除空班级',
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 19,
+                  color: scheme.onSurfaceVariant,
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  showClassManageDialog(hostContext);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClassOption extends StatelessWidget {
+  const _ClassOption({
+    required this.name,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String name;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected
+          ? scheme.primary.withValues(alpha: 0.07)
+          : scheme.surfaceContainerLow.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.24)
+                  : scheme.outlineVariant.withValues(alpha: 0.55),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? scheme.primary.withValues(alpha: 0.13)
+                      : scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.groups_2_outlined,
+                  size: 18,
+                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: selected ? scheme.primary : scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      count == 0 ? '暂无学生' : '$count 名学生',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (selected)
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 20,
+                  color: scheme.primary,
+                )
+              else
+                Icon(
+                  Icons.radio_button_unchecked_rounded,
+                  size: 19,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.45),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

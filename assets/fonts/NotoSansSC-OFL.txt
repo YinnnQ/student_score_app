@@ -1,0 +1,6 @@
+﻿Noto Sans SC
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name "Source".
+Copyright 2014-2021 Google Inc.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is included in OFL.txt in this directory.

@@ -1,0 +1,69 @@
+name: student_score_app
+description: "学生成绩管理系统 —— 基于 Flutter + Provider + SQLite 的智能终端课程设计项目（Windows 桌面 + Android 双端）"
+publish_to: 'none'
+
+# 版本号由 pubspec 统一管理：Android 的 versionName / versionCode 直接取自此处。
+version: 4.5.2+17
+environment:
+  sdk: ^3.8.1
+
+# 本机 Windows 直接复用系统 winsqlite3.dll，避免联网下载 sqlite3 动态库；
+# 该配置只影响桌面端（Android/iOS 使用系统自带的 SQLite，不经过 FFI）。
+hooks:
+  user_defines:
+    sqlite3:
+      source: system
+      name:
+        windows: winsqlite3
+        default: sqlite3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # 状态管理
+  provider: ^6.1.1
+
+  # 本地数据库（双端自适应）：
+  # - Android / iOS：sqflite 插件直接调用系统 SQLite（无需 FFI，也无需打包动态库）
+  # - Windows / Linux / macOS：桌面端没有 sqflite 平台实现，改用 sqflite_common_ffi
+  # 两者共用同一套 sqflite_common API，因此数据层代码只需切换 DatabaseFactory。
+  sqflite: ^2.4.1
+  sqflite_common_ffi: ^2.3.3
+  path: ^1.8.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/fonts/OFL.txt
+    - assets/fonts/NotoSansSC-OFL.txt
+
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-Regular.otf
+          weight: 400
+        - asset: assets/fonts/NotoSansSC-Medium.otf
+          weight: 500
+        - asset: assets/fonts/NotoSansSC-Bold.otf
+          weight: 700

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应图标的品牌渐变背景（#6C7CFF → #16BDA9，与桌面端 AppBrandMark 一致）。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="#16BDA9"
+        android:startColor="#6C7CFF"
+        android:type="linear" />
+</shape>

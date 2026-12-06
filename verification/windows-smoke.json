@@ -1,0 +1,28 @@
+{
+  "executable": "v4.5.1_多专业版\\03_学生成绩管理系统_Windows_v4.5.1\\student_score_app.exe",
+  "status": "pass",
+  "version": "4.5.1+16",
+  "windowTitle": "学生成绩管理系统",
+  "database": "本机 %APPDATA%\\StudentScoreApp\\student_score.db（6 个演示班级）",
+  "counts": {
+    "classes": 9,
+    "students": 432,
+    "courses": 8,
+    "exams": 3,
+    "scores": 10368
+  },
+  "selectedClass": "23人工智能2班",
+  "selectedClassStudents": 24,
+  "switcher": "侧边栏品牌卡内两行式班级栏（桌面）/ AppBar 班级图标 + 可滚动底部选择（Android）",
+  "batchTransfer": "班级管理 → 班级行 ⋮ → 批量转班…，默认全选 24 人",
+  "exportNaming": "成绩单_<班级>_<考试>_全班.pdf；CSV 同样带班级名",
+  "integrityCheck": "ok",
+  "foreignKeyViolations": [],
+  "productionEntry": "lib/main.dart",
+  "captureStringsFound": false,
+  "longRunSeconds": 65,
+  "autoDemoExited": false,
+  "autoExportDetected": false,
+  "processStoppedAfterTest": true,
+  "notes": "生产入口构建；实际运行超过 65 秒，未自动演示或退出；关闭主窗口后进程正常退出。"
+}

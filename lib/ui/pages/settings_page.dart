@@ -48,7 +48,7 @@ class SettingsPage extends StatelessWidget {
       ),
       _SettingTile(
         icon: Icons.groups_2_outlined,
-        accent: scheme.secondary,
+        accent: const Color(0xFF6A4C93),
         title: '班级管理',
         value: '${provider.classes.length}',
         unit: '个班',
@@ -57,7 +57,7 @@ class SettingsPage extends StatelessWidget {
       ),
       _SettingTile(
         icon: Icons.palette_outlined,
-        accent: palette.navAccents[2],
+        accent: const Color(0xFF1565C0),
         title: '外观主题',
         value: '4',
         unit: '套配色',
@@ -66,7 +66,7 @@ class SettingsPage extends StatelessWidget {
       ),
       _SettingTile(
         icon: Icons.rule_rounded,
-        accent: palette.gold,
+        accent: const Color(0xFF2E7D32),
         title: '及格线设置',
         value: provider.passingLine.toStringAsFixed(0),
         unit: '分',
@@ -76,7 +76,7 @@ class SettingsPage extends StatelessWidget {
       ),
       _SettingTile(
         icon: Icons.storage_rounded,
-        accent: palette.success,
+        accent: const Color(0xFFC62828),
         title: '数据管理',
         value: '${provider.students.length}',
         unit: '名学生',
@@ -85,7 +85,7 @@ class SettingsPage extends StatelessWidget {
       ),
       _SettingTile(
         icon: Icons.info_outline_rounded,
-        accent: palette.sidebarMuted,
+        accent: const Color(0xFF00A98F),
         title: '关于本系统',
         value: 'v${AppInfo.version}',
         unit: '',
@@ -2604,113 +2604,119 @@ class _SettingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final base = palette.isDark
-        ? Theme.of(context).colorScheme.surfaceContainerHigh
-        : Colors.white;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(accent.withValues(alpha: 0.055), base),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: accent.withValues(alpha: 0.18)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+    return AppCard(
+      padding: EdgeInsets.zero,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          accent.withValues(alpha: 0.085),
+          accent.withValues(alpha: 0.012),
+        ],
+      ),
+      borderSide: BorderSide(color: accent.withValues(alpha: 0.15)),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(icon, size: 18, color: accent),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: palette.sidebarTitle,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 17,
-                      color: accent.withValues(alpha: 0.6),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 26,
-                          height: 1.05,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.6,
-                          color: accent,
-                        ),
-                      ),
-                    ),
-                    if (unit.isNotEmpty) ...[
-                      const SizedBox(width: 3),
-                      Text(
-                        unit,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: accent.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: palette.sidebarMuted,
-                  ),
-                ),
-                const SizedBox(height: 12),
                 Container(
-                  height: 3,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.75),
-                    borderRadius: BorderRadius.circular(99),
+                    color: accent.withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.10),
+                    ),
                   ),
+                  child: Icon(icon, size: 18, color: accent),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: palette.sidebarTitle,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 17,
+                  color: accent.withValues(alpha: 0.65),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 26,
+                      height: 1.05,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6,
+                      color: accent,
+                    ),
+                  ),
+                ),
+                if (unit.isNotEmpty) ...[
+                  const SizedBox(width: 3),
+                  Text(
+                    unit,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: accent.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5,
+                color: palette.sidebarMuted,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              height: 3,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(99),
+                gradient: LinearGradient(
+                  colors: [
+                    accent.withValues(alpha: 0.85),
+                    accent.withValues(alpha: 0.35),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+
 }

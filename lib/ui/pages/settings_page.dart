@@ -36,6 +36,10 @@ class SettingsPage extends StatelessWidget {
 
     // 单列居中：所有设置项一条竖线排下来，避免两栏高度不齐造成的空白
     final sections = <Widget>[
+      if (onOpenManage != null) ...[
+        _ManageEntryCard(onTap: onOpenManage!),
+        const SizedBox(height: 12),
+      ],
       const _ClassEntryCard(),
       const SizedBox(height: 12),
       _ThemeCard(settings: settings),
@@ -2151,6 +2155,83 @@ class _ProfileCard extends StatelessWidget {
                 actions,
               ],
             ),
+    );
+  }
+}
+
+
+/// 「课程与考试管理」入口：与班级管理卡同款式，点击进入课程与考试页。
+class _ManageEntryCard extends StatelessWidget {
+  const _ManageEntryCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final provider = context.watch<StudentProvider>();
+    final courses = provider.courses.length;
+    final exams = provider.exams.length;
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.school_outlined,
+                    size: 20,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '课程与考试管理',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$courses 门课程 · $exams 场考试，可增删改与调整排序',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

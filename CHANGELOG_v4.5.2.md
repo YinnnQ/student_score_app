@@ -47,3 +47,38 @@
 - 数据库结构、算法实现、界面布局均未改动
 - 其余 8 个班级的数据未改动
 - `flutter test` 223 项依旧全部通过
+
+---
+
+# 2026-12-07 补充变更（验收反馈修改）
+
+## 一、移除登录页
+
+- 应验收意见「不需要登录」，删除 `lib/ui/pages/login_page.dart` 与 `lib/providers/auth_provider.dart`
+- `app.dart` 的 `_AuthGate` 去掉，`home` 直接指向 `AppShell`，启动即进入数据概览
+- 侧栏头像不再弹出「退出登录」菜单
+- 设置页个人资料卡改为读取 `AppInfo`，标签由「已登录」改为「本地用户」，并标注「单机离线 · 无需登录」
+
+## 二、设置页改为折叠分组
+
+- 新增 `_CollapsibleSection`：标题行显示当前取值，点击展开具体控件
+- 班级管理 / 外观主题 / 及格线设置 / 数据管理 / 关于本系统 默认收起
+- 删除与左侧导航重复的「课程与考试管理」入口
+
+## 三、栅格列数改为按最小卡宽推导
+
+- `responsive.dart` 新增 `gridColumns(contentWidth, minTileWidth, spacing, maxColumns)`
+- 统计卡、主题卡改为按「单张卡最小宽度」推算列数，避免 384dp / 411dp 机型出现一个单列一个双列
+
+## 四、修复并发初始化导致的数据库打开失败
+
+- 现象：界面与采集脚本同时调用 `initialize()` 时，第二次 `openDatabase` 撞上建表排他锁，
+  报 `SqliteException(14): unable to open database file`
+- 修复：`DatabaseService` 增加 `_opening` 进行中 Future 去重，`init()` 改为同步返回 Future
+- 验证：连续 3 轮采集无报错，数据库正常创建
+
+## 五、验证
+
+- `flutter analyze`：无 error / warning
+- `flutter test`：223 项全部通过
+- 截图重采：桌面 22 张（无登录页），手机 9 张

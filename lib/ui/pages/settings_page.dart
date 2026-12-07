@@ -86,11 +86,11 @@ class SettingsPage extends StatelessWidget {
       _SettingTile(
         icon: Icons.info_outline_rounded,
         accent: const Color(0xFF00A98F),
-        title: '关于本系统',
+        title: '关于与隐私',
         value: 'v${AppInfo.version}',
         unit: '',
         caption: '构建号 ${AppInfo.build} · 本地存储 · 不联网',
-        onTap: () => _openSheet(context, '关于本系统', _AboutCard(provider: provider)),
+        onTap: () => _openSheet(context, '关于与隐私', _AboutCard(provider: provider)),
       ),
     ];
 
@@ -1866,7 +1866,7 @@ class _AboutCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final palette = context.palette;
     return _CollapsibleSection(
-      title: '关于本系统',
+      title: '关于与隐私',
       subtitle: AppInfo.appNameEn,
       summary: 'v${AppInfo.version} · 构建号 ${AppInfo.build}',
       icon: Icons.info_outline_rounded,

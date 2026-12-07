@@ -34,56 +34,46 @@ class SettingsPage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final compact = context.isCompactLayout;
 
-    final leftColumn = Column(
-      children: [
-        const _ClassEntryCard(),
-        const SizedBox(height: 16),
-        _ThemeCard(settings: settings),
-        const SizedBox(height: 16),
-        _PassingLineCard(provider: provider),
-        const SizedBox(height: 16),
-        const _PrivacyCard(),
-      ],
-    );
-    final rightColumn = Column(
-      children: [
-        _DataCard(provider: provider),
-        const SizedBox(height: 16),
-        _AboutCard(provider: provider),
-      ],
-    );
+    // 单列居中：所有设置项一条竖线排下来，避免两栏高度不齐造成的空白
+    final sections = <Widget>[
+      const _ClassEntryCard(),
+      const SizedBox(height: 12),
+      _ThemeCard(settings: settings),
+      const SizedBox(height: 12),
+      _PassingLineCard(provider: provider),
+      const SizedBox(height: 12),
+      _DataCard(provider: provider),
+      const SizedBox(height: 12),
+      _AboutCard(provider: provider),
+      const SizedBox(height: 14),
+      const _PrivacyNote(),
+    ];
 
     return SingleChildScrollView(
       padding: context.pagePadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _ProfileCard(provider: provider, settings: settings),
-          const SizedBox(height: 16),
-          if (compact)
-            Column(
-              children: [leftColumn, const SizedBox(height: 16), rightColumn],
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: leftColumn),
-                const SizedBox(width: 16),
-                Expanded(flex: 2, child: rightColumn),
-              ],
-            ),
-          const SizedBox(height: 16),
-          Text(
-            '提示：及格线修改后立即重算等级、及格率、优秀率与预警结果，并写入本地配置；'
-            '重启应用后仍然生效。验收演示时可将及格线由 60 调整为 65，观察不及格人数与等级变化。',
-            style: TextStyle(
-              fontSize: 10.5,
-              height: 1.6,
-              color: scheme.onSurfaceVariant,
-            ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 780),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ProfileCard(provider: provider, settings: settings),
+              const SizedBox(height: 16),
+              ...sections,
+              const SizedBox(height: 14),
+              Text(
+                '提示：及格线修改后立即重算等级、及格率、优秀率与预警结果，并写入本地配置；'
+                '重启应用后仍然生效。验收演示时可将及格线由 60 调整为 65，观察不及格人数与等级变化。',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  height: 1.6,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -382,7 +372,7 @@ class _PassingLineCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             children: [
               Icon(
@@ -549,7 +539,7 @@ class _ThemeCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             '四套配色都提供完整的浅色与深色版本；切换后侧边栏、图表、成绩单与弹窗会同步换色，'
             '选择会写入本地配置，重启后仍然保持。',
@@ -986,20 +976,25 @@ class _MiniThemePreview extends StatelessWidget {
 }
 
 /// 本地优先与隐私说明：补全左列底部，同时让设置页的“本机数据”语义更完整。
-class _PrivacyCard extends StatelessWidget {
-  const _PrivacyCard();
+class _PrivacyNote extends StatelessWidget {
+  const _PrivacyNote();
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final palette = context.palette;
-    return AppCard(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 38,
-            height: 38,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: palette.brandGradient,
@@ -1897,7 +1892,7 @@ class _AboutCard extends StatelessWidget {
           ),
           const InfoLine(label: '课程', value: AppInfo.course),
           const InfoLine(label: '指导教师', value: AppInfo.teacher),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -1913,7 +1908,7 @@ class _AboutCard extends StatelessWidget {
                 Pill(label: tech, color: scheme.primary),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             '本系统为单机离线应用，不采集、不上传任何个人数据；'
             '所有学生信息与成绩均保存在本机 SQLite 数据库文件中。',
@@ -2126,7 +2121,7 @@ class _ProfileCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         pills,
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

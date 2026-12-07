@@ -7,9 +7,10 @@ import '../../providers/auth_provider.dart';
 
 /// 登录页。
 ///
-/// 用色取自首页 hero 卡的 [AppPalette.heroGradient]（浅蓝 → 薄荷 → 暖橙），
-/// 但版式保持干净：左侧只有系统名与一句话定位，右侧一张白色登录卡。
-/// 不再把整页包成一张大卡，也不放统计数字，避免喧宾夺主。
+/// 卡片层级对齐参考稿（Fallen-Detection）：
+/// 外层是一张 30px 圆角的「大壳」，白色 96% 描边 + 蓝色调大投影；
+/// 壳内左侧是品牌区（用首页 hero 卡的浅蓝→薄荷→暖橙渐变），
+/// 右侧再浮一张 24px 圆角白色登录卡（浅蓝描边 + 双层投影）。
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -54,7 +55,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= 920;
+    final wide = width >= 1000;
 
     return Scaffold(
       backgroundColor: palette.scaffold,
@@ -63,68 +64,38 @@ class _LoginPageState extends State<LoginPage> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: palette.heroGradient,
-            stops: palette.isDark ? null : const [0, 0.42, 0.76, 1],
+            colors: palette.shellGradient,
           ),
         ),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // 白色薄纱：把渐变压柔，避免角落颜色过重
-            Positioned.fill(
-              child: ColoredBox(
-                color: Colors.white.withValues(
-                  alpha: palette.isDark ? 0.0 : 0.22,
-                ),
-              ),
-            ),
-            // 左上柔光，让大片浅色不显平
             Positioned(
-              top: -180,
-              left: -160,
+              top: -200,
+              right: -150,
               child: _glow(
-                Colors.white.withValues(
-                  alpha: palette.isDark ? 0.04 : 0.55,
-                ),
-                520,
-              ),
-            ),
-            Positioned(
-              bottom: -220,
-              right: -160,
-              child: _glow(
-                palette.heroGlow.withValues(
-                  alpha: palette.isDark ? 0.10 : 0.10,
-                ),
+                palette.shellGlowPrimary.withValues(alpha: 0.13),
                 560,
+              ),
+            ),
+            Positioned(
+              bottom: -250,
+              left: -130,
+              child: _glow(
+                palette.shellGlowSecondary.withValues(alpha: 0.11),
+                540,
               ),
             ),
             SafeArea(
               child: Center(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.symmetric(
-                    horizontal: wide ? 36 : 18,
-                    vertical: 28,
+                    horizontal: wide ? 34 : 16,
+                    vertical: 26,
                   ),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: wide ? 900 : 400),
-                    child: wide
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const Expanded(child: _BrandCopy()),
-                              const SizedBox(width: 40),
-                              SizedBox(width: 352, child: _loginCard()),
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const _BrandCopy(compact: true),
-                              const SizedBox(height: 22),
-                              _loginCard(),
-                            ],
-                          ),
+                    constraints: BoxConstraints(maxWidth: wide ? 1020 : 400),
+                    child: wide ? _wideShell() : _narrowShell(),
                   ),
                 ),
               ),
@@ -148,117 +119,169 @@ class _LoginPageState extends State<LoginPage> {
     ),
   );
 
+  /// 外层大壳：30 圆角 + 白描边 + 蓝色调投影，内部铺 hero 渐变。
+  BoxDecoration _shellDecoration() {
+    final palette = context.palette;
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: palette.heroGradient,
+        stops: palette.isDark ? null : const [0, 0.42, 0.76, 1],
+      ),
+      borderRadius: BorderRadius.circular(30),
+      border: Border.all(
+        color: palette.isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.96),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: palette.heroShadow.withValues(
+            alpha: palette.isDark ? 0.26 : 0.18,
+          ),
+          blurRadius: 64,
+          offset: const Offset(0, 28),
+        ),
+        BoxShadow(
+          color: palette.heroPanelShadow.withValues(
+            alpha: palette.isDark ? 0.14 : 0.06,
+          ),
+          blurRadius: 14,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
+
+  Widget _wideShell() {
+    return Container(
+      height: 596,
+      decoration: _shellDecoration(),
+      padding: const EdgeInsets.fromLTRB(42, 30, 26, 30),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Expanded(child: _BrandCopy()),
+          const SizedBox(width: 28),
+          SizedBox(width: 372, child: _loginCard()),
+        ],
+      ),
+    );
+  }
+
+  Widget _narrowShell() {
+    return Container(
+      decoration: _shellDecoration(),
+      padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _BrandCopy(compact: true),
+          const SizedBox(height: 18),
+          _loginCard(),
+        ],
+      ),
+    );
+  }
+
   // ---------------------------------------------------------------------------
-  // 白色登录卡
+  // 内层白色登录卡：24 圆角 + 浅蓝描边 + 双层投影（参考稿 .login-box）
   // ---------------------------------------------------------------------------
   Widget _loginCard() {
     final palette = context.palette;
     final scheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(26, 26, 26, 22),
+      padding: const EdgeInsets.fromLTRB(30, 30, 30, 26),
       decoration: BoxDecoration(
         color: palette.isDark
             ? scheme.surfaceContainerHigh
-            : Colors.white.withValues(alpha: 0.97),
-        borderRadius: BorderRadius.circular(20),
+            : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: palette.isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : palette.sidebarBorder,
+        ),
         boxShadow: [
           BoxShadow(
             color: palette.heroPanelShadow.withValues(
-              alpha: palette.isDark ? 0.32 : 0.10,
+              alpha: palette.isDark ? 0.30 : 0.19,
             ),
-            blurRadius: 34,
-            offset: const Offset(0, 16),
+            blurRadius: 44,
+            offset: const Offset(0, 20),
+          ),
+          BoxShadow(
+            color: palette.heroShadow.withValues(
+              alpha: palette.isDark ? 0.10 : 0.06,
+            ),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: palette.brandGradient,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.school_rounded,
-                  color: Colors.white,
-                  size: 18,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              height: 26,
+              padding: const EdgeInsets.symmetric(horizontal: 11),
+              decoration: BoxDecoration(
+                color: palette.sidebarGlowPrimary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: palette.sidebarGlowPrimary.withValues(alpha: 0.18),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '教师登录',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: palette.sidebarTitle,
-                      ),
-                    ),
-                    Text(
-                      AppInfo.className,
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        color: palette.sidebarMuted,
-                      ),
-                    ),
-                  ],
+              child: Text(
+                'TEACHER  ACCESS',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.4,
+                  color: palette.sidebarGlowPrimary,
                 ),
               ),
-              Text(
-                'v${AppInfo.version}',
-                style: TextStyle(fontSize: 9.5, color: palette.sidebarMuted),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Text(
             '欢迎回来',
             style: TextStyle(
-              fontSize: 24,
-              height: 1.2,
+              fontSize: 26,
+              height: 1.15,
+              letterSpacing: -0.4,
               fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
               color: palette.sidebarTitle,
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           Text(
-            '请使用教师账号登录，数据全部保存在本机',
+            '登录教师工作台 · ${AppInfo.className}',
             style: TextStyle(
               fontSize: 11.5,
               height: 1.5,
               color: palette.sidebarMuted,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           _field(
             controller: _accountCtrl,
             focusNode: _accountFocus,
-            hint: '账号（学号或姓名）',
+            hint: '请输入账号（学号或姓名）',
             icon: Icons.person_outline_rounded,
             action: TextInputAction.next,
             onSubmitted: (_) => _passwordFocus.requestFocus(),
           ),
-          const SizedBox(height: 11),
+          const SizedBox(height: 12),
           _field(
             controller: _passwordCtrl,
             focusNode: _passwordFocus,
-            hint: '密码',
+            hint: '请输入密码',
             icon: Icons.lock_outline_rounded,
             obscure: _obscure,
             action: TextInputAction.done,
@@ -293,9 +316,9 @@ class _LoginPageState extends State<LoginPage> {
               ],
             ),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           SizedBox(
-            height: 46,
+            height: 50,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -303,25 +326,25 @@ class _LoginPageState extends State<LoginPage> {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
                     color: palette.heroShadow.withValues(alpha: 0.26),
-                    blurRadius: 16,
-                    offset: const Offset(0, 7),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   onTap: _submit,
                   child: const Center(
                     child: Text(
                       '登 录',
                       style: TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 3,
                         color: Colors.white,
@@ -332,7 +355,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.fromLTRB(11, 7, 4, 7),
             decoration: BoxDecoration(
@@ -378,6 +401,12 @@ class _LoginPageState extends State<LoginPage> {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          Text(
+            'v${AppInfo.version} · ${AppInfo.college}',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 9.5, color: palette.sidebarMuted),
+          ),
         ],
       ),
     );
@@ -414,11 +443,11 @@ class _LoginPageState extends State<LoginPage> {
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(11),
             borderSide: BorderSide(color: palette.sidebarBorder),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(11),
             borderSide: BorderSide(color: scheme.primary, width: 1.3),
           ),
         ),
@@ -427,7 +456,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-/// 左侧：系统名 + 一句话定位。直接浮在渐变底上，不再套一层卡片。
+/// 壳内左侧品牌区：直接铺在 hero 渐变上，不再单独套卡片。
 class _BrandCopy extends StatelessWidget {
   const _BrandCopy({this.compact = false});
 
@@ -439,14 +468,15 @@ class _BrandCopy extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.78),
+            color: Colors.white.withValues(alpha: 0.82),
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -471,28 +501,29 @@ class _BrandCopy extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: compact ? 14 : 22),
+        SizedBox(height: compact ? 14 : 24),
         Text(
           '把每一次成绩，\n变成看得见的成长',
           style: TextStyle(
-            fontSize: compact ? 25 : 34,
-            height: 1.32,
+            fontSize: compact ? 25 : 36,
+            height: 1.3,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
+            letterSpacing: -0.6,
             color: palette.sidebarTitle,
           ),
         ),
-        SizedBox(height: compact ? 8 : 12),
+        SizedBox(height: compact ? 8 : 14),
         Text(
-          '学生成绩管理系统 · 9 个教学班 · 432 名学生',
+          '学生成绩管理系统 · 9 个教学班 · 432 名学生\n'
+          '成绩录入、统计分析、智能预警与成绩单导出',
           style: TextStyle(
             fontSize: compact ? 11.5 : 12.5,
-            height: 1.7,
+            height: 1.8,
             color: palette.navInactiveLabel,
           ),
         ),
         if (!compact) ...[
-          const SizedBox(height: 26),
+          const SizedBox(height: 28),
           Text(
             '${AppInfo.college}　指导教师 ${AppInfo.teacher}\n'
             '${AppInfo.developer}（${AppInfo.studentNo}）',

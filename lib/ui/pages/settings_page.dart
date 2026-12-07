@@ -56,23 +56,23 @@ class SettingsPage extends StatelessWidget {
         onTap: () => showClassManageDialog(context),
       ),
       _SettingTile(
-        icon: Icons.palette_outlined,
-        accent: const Color(0xFF1565C0),
-        title: '外观主题',
-        value: '4',
-        unit: '套配色',
-        caption: settings.appearanceLabel,
-        onTap: () => _openSheet(context, '外观主题', _ThemeCard(settings: settings)),
-      ),
-      _SettingTile(
         icon: Icons.rule_rounded,
-        accent: const Color(0xFF2E7D32),
+        accent: const Color(0xFF1565C0),
         title: '及格线设置',
         value: provider.passingLine.toStringAsFixed(0),
         unit: '分',
         caption: '及格 ${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
             '/${provider.analyses.length} 人',
         onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider)),
+      ),
+      _SettingTile(
+        icon: Icons.palette_outlined,
+        accent: const Color(0xFF2E7D32),
+        title: '外观主题',
+        value: '4',
+        unit: '套配色',
+        caption: settings.appearanceLabel,
+        onTap: () => _openSheet(context, '外观主题', _ThemeCard(settings: settings)),
       ),
       _SettingTile(
         icon: Icons.storage_rounded,
@@ -86,11 +86,11 @@ class SettingsPage extends StatelessWidget {
       _SettingTile(
         icon: Icons.info_outline_rounded,
         accent: const Color(0xFF00A98F),
-        title: '关于与隐私',
+        title: '系统信息与隐私',
         value: 'v${AppInfo.version}',
         unit: '',
         caption: '构建号 ${AppInfo.build} · 本地存储 · 不联网',
-        onTap: () => _openSheet(context, '关于与隐私', _AboutCard(provider: provider)),
+        onTap: () => _openSheet(context, '系统信息与隐私', _AboutCard(provider: provider)),
       ),
     ];
 
@@ -1866,7 +1866,7 @@ class _AboutCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final palette = context.palette;
     return _CollapsibleSection(
-      title: '关于与隐私',
+      title: '系统信息与隐私',
       subtitle: AppInfo.appNameEn,
       summary: 'v${AppInfo.version} · 构建号 ${AppInfo.build}',
       icon: Icons.info_outline_rounded,

@@ -15,6 +15,7 @@ import '../providers/settings_provider.dart';
 import '../providers/student_provider.dart';
 import '../services/app_storage.dart';
 import '../ui/app_shell.dart';
+import '../ui/dialogs/class_picker_sheet.dart';
 import '../ui/dialogs/confirm_dialog.dart';
 import '../ui/dialogs/csv_import_dialog.dart';
 import '../ui/dialogs/score_detail_dialog.dart';
@@ -234,6 +235,17 @@ class _CaptureShellState extends State<_CaptureShell> {
     // 1. 数据概览
     await _shot('dashboard');
 
+    // 1.1 班级对比（向下滚动露出 9 个班级卡片）
+    await _scrollBy(300, times: 3);
+    await _shot('dashboard_classes');
+    await _scrollBy(-300, times: 3);
+
+    // 1.2 班级切换面板（9 个班级列表）
+    unawaited(showClassPickerSheet(_navKey.currentContext!));
+    await _shot('class_picker');
+    _navKey.currentState?.pop();
+    await _wait(500);
+
     // 2. 学生管理列表
     shell?.goTo(1);
     await _shot('students');
@@ -425,6 +437,12 @@ class _CaptureShellState extends State<_CaptureShell> {
     await _shot('apricot_dashboard');
     shell?.goTo(5);
     await _shot('apricot_settings');
+
+    // 23.5 浅蓝色系（晴空蓝）
+    await settings.setThemeStyle(AppThemeStyle.azure);
+    await _wait(600);
+    shell?.goTo(0);
+    await _shot('azure_dashboard');
 
     // 24. 靛蓝色系（经典原版视觉）：v4.0.0 的珍珠白 + 靛蓝青绿工作台。
     await settings.setThemeStyle(AppThemeStyle.classic);

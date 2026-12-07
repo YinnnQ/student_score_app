@@ -270,6 +270,11 @@ class _CaptureShellState extends State<_CaptureShell> {
       ),
     );
     await _shot('add_dialog');
+    // 表单较长，底部“实时预览”在首屏之外，向下滚动后再补一张，
+    // 让平均分 / 学分加权 / 等级三项预览值进入画面。
+    await _scrollBy(150, times: 3);
+    await _shot('add_dialog_preview');
+    await _scrollBy(-150, times: 3);
     _navKey.currentState?.pop();
     await _wait(400);
 

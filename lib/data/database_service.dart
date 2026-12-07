@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -129,8 +129,19 @@ class DatabaseService {
   String get databasePath => _dbPath ?? '';
 
   /// 打开数据库；[overridePath] 供单元测试指定临时路径。
-  Future<Database> init({String? overridePath}) async {
-    if (_db != null) return _db!;
+  ///
+  /// 打开过程做了**并发去重**：界面与采集脚本可能同时触发初始化，
+  /// 若两次 `openDatabase` 同时执行，第二次会撞上第一次建表时的排他锁，
+  /// 直接报 `SqliteException(14): unable to open database file`。
+  /// 这里用 [_opening] 缓存进行中的 Future，保证同一时刻只有一次真正打开。
+  Future<Database>? _opening;
+
+  Future<Database> init({String? overridePath}) {
+    if (_db != null) return Future.value(_db!);
+    return _opening ??= _open(overridePath);
+  }
+
+  Future<Database> _open(String? overridePath) async {
     _ensureFactory();
     final path = overridePath ?? await _resolveDefaultPath();
     _dbPath = path;
@@ -174,7 +185,8 @@ class DatabaseService {
       await _writeMeta(_db!, _demoMarkerKey, _demoMarkerValue);
     }
     return _db!;
-  }
+  
+    _opening = null;}
 
   /// 把演示考试日期统一到当前日期之前，保证三场考试都已结束。
   /// 只要名称和日期仍匹配任一历史版本就迁移；用户改过日期时不动。

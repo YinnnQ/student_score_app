@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_info.dart';
 import 'core/app_theme.dart';
+import 'providers/auth_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/student_provider.dart';
 import 'ui/app_shell.dart';
+import 'ui/pages/login_page.dart';
 
 /// 应用根组件：注入全局状态、配置主题与首页。
 ///
@@ -19,6 +21,7 @@ class StudentScoreApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()..restore()),
         ChangeNotifierProvider(create: (_) => StudentProvider()),
       ],
       child: Consumer<SettingsProvider>(
@@ -47,10 +50,35 @@ class StudentScoreApp extends StatelessWidget {
                 child: child ?? const SizedBox.shrink(),
               );
             },
-            home: const AppShell(),
+            home: const _AuthGate(),
           );
         },
       ),
     );
+  }
+}
+
+
+/// 登录门禁：未登录时显示登录页，登录后进入主界面。
+///
+/// 采集/截图模式下由 `CaptureApp` 直接注入已登录状态，不会停在登录页。
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    if (!auth.restored) {
+      return const Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 26,
+            height: 26,
+            child: CircularProgressIndicator(strokeWidth: 2.4),
+          ),
+        ),
+      );
+    }
+    return auth.isLoggedIn ? const AppShell() : const LoginPage();
   }
 }

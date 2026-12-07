@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../core/app_info.dart';
 import '../core/app_theme.dart';
 import '../models/entities.dart';
+import '../providers/auth_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/student_provider.dart';
 import '../services/app_storage.dart';
@@ -21,6 +22,7 @@ import '../ui/dialogs/csv_import_dialog.dart';
 import '../ui/dialogs/score_detail_dialog.dart';
 import '../ui/dialogs/score_grid_dialog.dart';
 import '../ui/dialogs/student_form_dialog.dart';
+import '../ui/pages/login_page.dart';
 import '../ui/pages/report_card_page.dart';
 
 /// 界面截图采集模式（仅用于课程设计报告素材制作）。
@@ -47,6 +49,7 @@ class CaptureApp extends StatelessWidget {
           create: (_) => SettingsProvider(writer: (_, __) async {}),
         ),
         ChangeNotifierProvider(create: (_) => StudentProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()..forceSignIn()),
       ],
       child: const _CaptureShell(),
     );
@@ -231,6 +234,18 @@ class _CaptureShellState extends State<_CaptureShell> {
     provider.setFilter(StudentFilter.all);
     provider.setQuery('');
     await _wait(300);
+
+    // 0. 登录页（轻量身份入口，登录后才进入主界面）
+    _navKey.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const LoginPage(),
+        fullscreenDialog: true,
+      ),
+    );
+    await _wait(900);
+    await _shot('login');
+    _navKey.currentState?.pop();
+    await _wait(600);
 
     // 1. 数据概览
     await _shot('dashboard');

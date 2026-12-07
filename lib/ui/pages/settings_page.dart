@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -268,23 +268,17 @@ class _PassingLineCard extends StatelessWidget {
         .length;
     final fCount = provider.analyses.where((a) => a.average < line).length;
 
-    return AppCard(
+    return _CollapsibleSection(
+      title: '及格线设置',
+      subtitle:
+          '作用于「${provider.currentExam?.name ?? '当前考试'}」；'
+          '等级规则：A≥90、B≥80、C≥70、D≥及格线、F<及格线',
+      summary:
+          '当前 ${line.toStringAsFixed(0)} 分 · 及格 $passAtLine/${provider.analyses.length} 人',
+      icon: Icons.rule_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(
-            title: '及格线设置',
-            subtitle:
-                '作用于「${provider.currentExam?.name ?? '当前考试'}」；'
-                '等级规则：A≥90、B≥80、C≥70、D≥及格线、F<及格线',
-            icon: Icons.rule_rounded,
-            trailing: Pill(
-              label: '当前 ${line.toStringAsFixed(0)} 分',
-              color: scheme.primary,
-              filled: true,
-            ),
-          ),
-          const SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
               final sliderRow = Row(
@@ -467,21 +461,14 @@ class _ThemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AppCard(
+    return _CollapsibleSection(
+      title: '外观主题',
+      subtitle: '靛蓝 / 杏桃 / 浅蓝 / 浅紫四套色系，选择后立即生效并保存到本机',
+      summary: settings.appearanceLabel,
+      icon: Icons.palette_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(
-            title: '外观主题',
-            subtitle: '靛蓝 / 杏桃 / 浅蓝 / 浅紫四套色系，选择后立即生效并保存到本机',
-            icon: Icons.palette_outlined,
-            trailing: Pill(
-              label: settings.appearanceLabel,
-              color: scheme.primary,
-              filled: true,
-            ),
-          ),
-          const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
               // 宽屏一行四张；手机竖屏两列两行；极窄屏单列。
@@ -1292,16 +1279,15 @@ class _DataCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final palette = context.palette;
-    return AppCard(
+    return _CollapsibleSection(
+      title: '数据管理',
+      subtitle: '本地 SQLite 与 JSON 备份',
+      summary:
+          '${provider.students.length} 名学生 · ${provider.courses.length} 门课程',
+      icon: Icons.storage_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(
-            title: '数据管理',
-            subtitle: '本地 SQLite 与 JSON 备份',
-            icon: Icons.storage_rounded,
-          ),
-          const SizedBox(height: 12),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(10),
@@ -1924,16 +1910,14 @@ class _AboutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final palette = context.palette;
-    return AppCard(
+    return _CollapsibleSection(
+      title: '关于本系统',
+      subtitle: AppInfo.appNameEn,
+      summary: 'v${AppInfo.version} · 构建号 ${AppInfo.build}',
+      icon: Icons.info_outline_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(
-            title: '关于本系统',
-            subtitle: AppInfo.appNameEn,
-            icon: Icons.info_outline_rounded,
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
               Container(
@@ -2016,6 +2000,76 @@ class _AboutCard extends StatelessWidget {
               height: 1.6,
               color: scheme.onSurfaceVariant,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// 可折叠设置分组：默认收起，只显示标题 + 当前取值摘要，
+/// 点击标题展开具体选项，避免设置页把所有控件一次性铺开显得杂乱。
+class _CollapsibleSection extends StatefulWidget {
+  const _CollapsibleSection({
+    required this.title,
+    required this.icon,
+    required this.summary,
+    required this.child,
+    this.subtitle,
+    this.initiallyExpanded = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String summary;
+  final IconData icon;
+  final Widget child;
+  final bool initiallyExpanded;
+
+  @override
+  State<_CollapsibleSection> createState() => _CollapsibleSectionState();
+}
+
+class _CollapsibleSectionState extends State<_CollapsibleSection> {
+  late bool _open = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () => setState(() => _open = !_open),
+            borderRadius: BorderRadius.circular(10),
+            child: SectionHeader(
+              title: widget.title,
+              subtitle: _open ? widget.subtitle : widget.summary,
+              icon: widget.icon,
+              trailing: AnimatedRotation(
+                turns: _open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: Icon(
+                  Icons.expand_more_rounded,
+                  size: 22,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: widget.child,
+                  )
+                : const SizedBox(width: double.infinity),
           ),
         ],
       ),

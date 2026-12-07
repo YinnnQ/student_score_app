@@ -61,16 +61,6 @@ class SettingsPage extends StatelessWidget {
               _ProfileCard(provider: provider, settings: settings),
               const SizedBox(height: 16),
               ...sections,
-              const SizedBox(height: 14),
-              Text(
-                '提示：及格线修改后立即重算等级、及格率、优秀率与预警结果，并写入本地配置；'
-                '重启应用后仍然生效。验收演示时可将及格线由 60 调整为 65，观察不及格人数与等级变化。',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  height: 1.6,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
             ],
           ),
         ),

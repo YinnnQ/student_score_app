@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -993,7 +993,7 @@ class AppShellState extends State<AppShell>
     final badge = switch (index) {
       1 => '${provider.analyses.length}',
       3 =>
-        provider.riskSummary.high > 0 ? '${provider.riskSummary.high}!' : null,
+        provider.riskSummary.high > 0 ? '${provider.riskSummary.high}' : null,
       _ => null,
     };
     final accent = palette.navAccents[index];
@@ -1167,10 +1167,13 @@ class AppShellState extends State<AppShell>
                         ),
                         child: Text(
                           badge,
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 8.5,
                             fontWeight: FontWeight.w800,
+                            // 行高收紧，让数字在胶囊里垂直居中。
+                            height: 1.0,
                             color: index == 3
                                 ? Colors.white
                                 : (selected
@@ -1451,11 +1454,19 @@ class AppShellState extends State<AppShell>
       ),
     );
     if (index == 3 && provider.riskSummary.high > 0) {
-      tile = Badge.count(
-        count: provider.riskSummary.high,
-        backgroundColor: palette.danger,
-        textColor: Colors.white,
-        child: tile,
+      tile = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          tile,
+          PositionedDirectional(
+            top: -4,
+            end: -6,
+            child: _NavCountBadge(
+              count: provider.riskSummary.high,
+              color: palette.danger,
+            ),
+          ),
+        ],
       );
     }
     return tile;
@@ -1598,11 +1609,19 @@ class AppShellState extends State<AppShell>
           : scheme.onSurfaceVariant.withValues(alpha: 0.82),
     );
     if (index == 3 && provider.riskSummary.high > 0) {
-      icon = Badge.count(
-        count: provider.riskSummary.high,
-        backgroundColor: context.palette.danger,
-        textColor: Colors.white,
-        child: icon,
+      icon = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          icon,
+          PositionedDirectional(
+            top: -4,
+            end: -6,
+            child: _NavCountBadge(
+              count: provider.riskSummary.high,
+              color: context.palette.danger,
+            ),
+          ),
+        ],
       );
     }
     return Semantics(
@@ -2123,5 +2142,38 @@ class _NavSelectionBorder extends CustomPainter {
       if (old.colors[i] != colors[i]) return true;
     }
     return false;
+  }
+}
+
+
+/// 导航角标：自绘圆角胶囊 + 容器内居中，
+/// 避免 Material Badge 因固定圆形尺寸导致的数字偏下与裁切问题。
+class _NavCountBadge extends StatelessWidget {
+  const _NavCountBadge({required this.count, required this.color});
+
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        '$count',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          height: 1.0,
+        ),
+      ),
+    );
   }
 }

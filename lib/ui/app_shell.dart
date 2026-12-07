@@ -7,6 +7,9 @@ import 'package:provider/provider.dart';
 
 import '../core/app_info.dart';
 import '../core/app_theme.dart';
+import '../providers/auth_provider.dart';
+import '../providers/auth_provider.dart';
+import 'dialogs/login_dialog.dart';
 import '../providers/settings_provider.dart';
 import '../providers/student_provider.dart';
 import '../services/file_exchange_service.dart';
@@ -1311,8 +1314,11 @@ class AppShellState extends State<AppShell>
           ),
           if (showUser) ...[
             const SizedBox(width: 13),
-            Container(
-
+            Builder(
+              builder: (avatarCtx) => InkWell(
+                onTap: () => showLoginDialog(avatarCtx),
+                borderRadius: BorderRadius.circular(13),
+                child: Container(
               padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardTheme.color,
@@ -1368,6 +1374,8 @@ class AppShellState extends State<AppShell>
                     ],
                   ),
                 ],
+              ),
+            ),
               ),
             ),
           ],

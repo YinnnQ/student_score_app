@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_theme.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../services/export_service.dart';
 import '../../services/file_exchange_service.dart';
 import '../../services/report_export_service.dart';
 import '../dialogs/class_manage_dialog.dart';
+import '../dialogs/login_dialog.dart';
 import '../dialogs/confirm_dialog.dart';
 import '../dialogs/csv_import_dialog.dart';
 import '../responsive.dart';
@@ -39,29 +41,36 @@ class SettingsPage extends StatelessWidget {
         icon: Icons.school_outlined,
         accent: scheme.primary,
         title: '课程与考试管理',
-        value: '${provider.courses.length} 门课程 · ${provider.exams.length} 场考试',
+        value: '${provider.courses.length}',
+        unit: '门课程',
+        caption: '${provider.exams.length} 场考试 · 可增删改与排序',
         onTap: onOpenManage,
       ),
       _SettingTile(
         icon: Icons.groups_2_outlined,
         accent: scheme.secondary,
         title: '班级管理',
-        value: '${provider.classes.length} 个班 · 当前 ${provider.selectedClassStudentCount} 人',
+        value: '${provider.classes.length}',
+        unit: '个班',
+        caption: '当前 ${provider.selectedClassStudentCount} 人',
         onTap: () => showClassManageDialog(context),
       ),
       _SettingTile(
         icon: Icons.palette_outlined,
         accent: palette.navAccents[2],
         title: '外观主题',
-        value: settings.appearanceLabel,
+        value: '4',
+        unit: '套配色',
+        caption: settings.appearanceLabel,
         onTap: () => _openSheet(context, '外观主题', _ThemeCard(settings: settings)),
       ),
       _SettingTile(
         icon: Icons.rule_rounded,
         accent: palette.gold,
         title: '及格线设置',
-        value: '当前 ${provider.passingLine.toStringAsFixed(0)} 分 · 及格 '
-            '${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
+        value: provider.passingLine.toStringAsFixed(0),
+        unit: '分',
+        caption: '及格 ${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
             '/${provider.analyses.length} 人',
         onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider)),
       ),
@@ -69,17 +78,31 @@ class SettingsPage extends StatelessWidget {
         icon: Icons.storage_rounded,
         accent: palette.success,
         title: '数据管理',
-        value: '${provider.students.length} 名学生 · 备份与导出',
+        value: '${provider.students.length}',
+        unit: '名学生',
+        caption: '备份 · 导出 · CSV 导入',
         onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider)),
       ),
       _SettingTile(
         icon: Icons.info_outline_rounded,
         accent: palette.sidebarMuted,
         title: '关于本系统',
-        value: 'v${AppInfo.version} · 构建号 ${AppInfo.build}',
+        value: 'v${AppInfo.version}',
+        unit: '',
+        caption: '构建号 ${AppInfo.build} · Flutter 3.50.1',
         onTap: () => _openSheet(context, '关于本系统', _AboutCard(provider: provider)),
       ),
     ];
+
+    final privacy = _SettingTile(
+      icon: Icons.shield_outlined,
+      accent: palette.sidebarGlowPrimary,
+      title: '本地优先 · 隐私安全',
+      value: '100',
+      unit: '% 本地',
+      caption: 'SQLite 单机存储 · 不联网 · 不上传',
+      onTap: () => _openSheet(context, '本地优先 · 隐私安全', _PrivacyDetail(provider: provider)),
+    );
 
     return SingleChildScrollView(
       padding: context.pagePadding,
@@ -99,7 +122,7 @@ class SettingsPage extends StatelessWidget {
                     constraints.maxWidth,
                     minTileWidth: 300,
                     spacing: gap,
-                    maxColumns: 2,
+                    maxColumns: 3,
                   );
                   final itemWidth =
                       (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -109,12 +132,11 @@ class SettingsPage extends StatelessWidget {
                     children: [
                       for (final tile in tiles)
                         SizedBox(width: itemWidth, child: tile),
+                      SizedBox(width: itemWidth, child: privacy),
                     ],
                   );
                 },
               ),
-              const SizedBox(height: 16),
-              const _PrivacyNote(),
             ],
           ),
         ),
@@ -2344,6 +2366,7 @@ class _ProfileHero extends StatelessWidget {
     final palette = context.palette;
     final scheme = Theme.of(context).colorScheme;
     final compact = MediaQuery.sizeOf(context).width < 860;
+    final auth = context.watch<AuthProvider>();
 
     final identity = Row(
       children: [
@@ -2402,7 +2425,7 @@ class _ProfileHero extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '本地用户',
+                      auth.isLoggedIn ? '已登录' : '未登录',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -2423,7 +2446,7 @@ class _ProfileHero extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '账号 ${AppInfo.studentNo} · 单机离线 · 无需登录',
+                '账号 ${AppInfo.studentNo} · 单机离线 · ${auth.isLoggedIn ? '已登录' : '点右上角头像可登录'}',
                 style: TextStyle(
                   fontSize: 10.5,
                   color: palette.sidebarMuted,
@@ -2478,6 +2501,25 @@ class _ProfileHero extends StatelessWidget {
           _kv(palette, '配色', settings.appearanceLabel),
           const SizedBox(height: 5),
           _kv(palette, '存储', '本地 SQLite'),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 32,
+            child: OutlinedButton.icon(
+              onPressed: () => showLoginDialog(context),
+              icon: Icon(
+                auth.isLoggedIn ? Icons.logout_rounded : Icons.login_rounded,
+                size: 15,
+              ),
+              label: Text(
+                auth.isLoggedIn ? '账号 / 退出' : '登录',
+                style: const TextStyle(fontSize: 11),
+              ),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 32),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -2548,13 +2590,16 @@ class _ProfileHero extends StatelessWidget {
   );
 }
 
-/// 设置入口小卡：彩色浅底 + 图标块 + 标题 + 当前取值（参考成绩分析页的指标卡）。
+/// 设置入口卡：对齐「在册学生」那张指标卡的版式——
+/// 顶部图标块 + 标题，中间大号数值 + 单位，底部说明与彩色进度条。
 class _SettingTile extends StatelessWidget {
   const _SettingTile({
     required this.icon,
     required this.accent,
     required this.title,
     required this.value,
+    required this.caption,
+    this.unit = '',
     this.onTap,
   });
 
@@ -2562,11 +2607,17 @@ class _SettingTile extends StatelessWidget {
   final Color accent;
   final String title;
   final String value;
+  final String unit;
+  final String caption;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final base = palette.isDark
+        ? Theme.of(context).colorScheme.surfaceContainerHigh
+        : Colors.white;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -2574,66 +2625,200 @@ class _SettingTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: Ink(
           decoration: BoxDecoration(
-            color: Color.alphaBlend(
-              accent.withValues(alpha: 0.055),
-              palette.isDark
-                  ? Theme.of(context).colorScheme.surfaceContainerHigh
-                  : Colors.white,
-            ),
+            color: Color.alphaBlend(accent.withValues(alpha: 0.055), base),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: accent.withValues(alpha: 0.16),
-            ),
+            border: Border.all(color: accent.withValues(alpha: 0.18)),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.13),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(icon, size: 20, color: accent),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
+                Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(icon, size: 18, color: accent),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
                         title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: palette.sidebarTitle,
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 17,
+                      color: accent.withValues(alpha: 0.6),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Flexible(
+                      child: Text(
                         value,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11,
-                          color: palette.sidebarMuted,
+                          fontSize: 26,
+                          height: 1.05,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.6,
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                    if (unit.isNotEmpty) ...[
+                      const SizedBox(width: 3),
+                      Text(
+                        unit,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: accent.withValues(alpha: 0.85),
                         ),
                       ),
                     ],
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: palette.sidebarMuted,
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: accent.withValues(alpha: 0.55),
+                const SizedBox(height: 12),
+                Container(
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 隐私详情弹窗：把「本地优先」讲清楚，而不是当一句摆设。
+class _PrivacyDetail extends StatelessWidget {
+  const _PrivacyDetail({required this.provider});
+
+  final StudentProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final scheme = Theme.of(context).colorScheme;
+
+    Widget row(IconData icon, String title, String body) => Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 16, color: scheme.primary),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  body,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.55,
+                    color: palette.sidebarMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          row(
+            Icons.storage_rounded,
+            '数据只存在本机',
+            '学生、课程、成绩与配置全部写入本机 SQLite 文件，'
+                '路径为 ${provider.dataPath}',
+          ),
+          row(
+            Icons.wifi_off_rounded,
+            '不联网、不上传',
+            '应用未申请网络权限，没有云端同步，也没有任何埋点或统计上报。',
+          ),
+          row(
+            Icons.lock_outline_rounded,
+            '无需账号与密码',
+            '单机单人使用，启动即用；不存在账号体系，也就没有账号泄露风险。',
+          ),
+          row(
+            Icons.save_alt_rounded,
+            '备份由你掌握',
+            '需要迁移或留档时，在「数据管理」导出 JSON 备份，文件保存在本机目录，不经过任何服务器。',
+          ),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '当前数据：${provider.students.length} 名学生 · '
+              '${provider.courses.length} 门课程 · ${provider.exams.length} 场考试',
+              style: TextStyle(
+                fontSize: 10.5,
+                color: palette.navInactiveLabel,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

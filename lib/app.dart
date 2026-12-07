@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/app_info.dart';
 import 'core/app_theme.dart';
+import 'providers/auth_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/student_provider.dart';
 import 'ui/app_shell.dart';
@@ -20,6 +21,7 @@ class StudentScoreApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => StudentProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()..restore()),
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settings, _) {

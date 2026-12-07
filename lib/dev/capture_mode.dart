@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../core/app_info.dart';
 import '../core/app_theme.dart';
 import '../models/entities.dart';
+import '../providers/auth_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/student_provider.dart';
 import '../services/app_storage.dart';
@@ -47,6 +48,7 @@ class CaptureApp extends StatelessWidget {
           create: (_) => SettingsProvider(writer: (_, __) async {}),
         ),
         ChangeNotifierProvider(create: (_) => StudentProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()..forceSignIn()),
       ],
       child: const _CaptureShell(),
     );

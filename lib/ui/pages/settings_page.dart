@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_theme.dart';
-import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../services/export_service.dart';
@@ -2015,7 +2014,7 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final palette = context.palette;
-    final auth = context.watch<AuthProvider>();
+    const userName = AppInfo.developer;
     final compact = MediaQuery.sizeOf(context).width < 900;
 
     final pills = Wrap(
@@ -2062,7 +2061,7 @@ class _ProfileCard extends StatelessWidget {
             ],
           ),
           child: Text(
-            auth.userName.substring(0, 1),
+            userName.substring(0, 1),
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -2079,7 +2078,7 @@ class _ProfileCard extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      auth.userName,
+                      userName,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 17,
@@ -2090,7 +2089,7 @@ class _ProfileCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Pill(
-                    label: '已登录',
+                    label: '本地用户',
                     color: palette.success,
                     filled: true,
                   ),
@@ -2128,17 +2127,23 @@ class _ProfileCard extends StatelessWidget {
       children: [
         pills,
         const SizedBox(height: 10),
-        OutlinedButton.icon(
-          onPressed: () => context.read<AuthProvider>().signOut(),
-          icon: const Icon(Icons.logout_rounded, size: 16),
-          label: const Text('退出登录', style: TextStyle(fontSize: 12)),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 36),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.shield_outlined,
+              size: 14,
+              color: palette.sidebarMuted,
             ),
-          ),
+            const SizedBox(width: 5),
+            Text(
+              '单机离线 · 无需登录',
+              style: TextStyle(
+                fontSize: 10.5,
+                color: palette.sidebarMuted,
+              ),
+            ),
+          ],
         ),
       ],
     );

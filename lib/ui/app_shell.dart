@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 
 import '../core/app_info.dart';
 import '../core/app_theme.dart';
-import '../providers/auth_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/student_provider.dart';
 import '../services/file_exchange_service.dart';
@@ -1312,27 +1311,8 @@ class AppShellState extends State<AppShell>
           ),
           if (showUser) ...[
             const SizedBox(width: 13),
-            PopupMenuButton<String>(
-              tooltip: '账号',
-              position: PopupMenuPosition.under,
-              onSelected: (value) async {
-                if (value == 'logout') {
-                  await context.read<AuthProvider>().signOut();
-                }
-              },
-              itemBuilder: (context) => const [
-                PopupMenuItem<String>(
-                  value: 'logout',
-                  child: Row(
-                    children: [
-                      Icon(Icons.logout_rounded, size: 17),
-                      SizedBox(width: 8),
-                      Text('退出登录', style: TextStyle(fontSize: 12.5)),
-                    ],
-                  ),
-                ),
-              ],
-              child: Container(
+            Container(
+
               padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardTheme.color,
@@ -1389,7 +1369,6 @@ class AppShellState extends State<AppShell>
                   ),
                 ],
               ),
-            ),
             ),
           ],
         ],

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path/path.dart' as p;
@@ -102,6 +103,39 @@ class _CaptureShellState extends State<_CaptureShell> {
   Future<void> _wait([int ms = 1100]) =>
       Future<void>.delayed(Duration(milliseconds: ms));
 
+  /// 把悬停位置移到画布左上角的空白区，避免鼠标停留产生的 tooltip
+  /// 被拍进截图（例如课程列表的「编辑课程」提示）。
+  Future<void> _hoverAway() async {
+    GestureBinding.instance.handlePointerEvent(
+      PointerHoverEvent(
+        position: const Offset(6, 6),
+        kind: PointerDeviceKind.mouse,
+      ),
+    );
+    await _wait(260);
+  }
+
+  /// 向页面发送滚轮事件，把目标卡片滚进可视区。
+  /// 仅采集脚本使用，不改变任何业务逻辑。
+  Future<void> _scrollBy(double dy, {int times = 1}) async {
+    const at = Offset(700, 470);
+    final binding = GestureBinding.instance;
+    for (var i = 0; i < times; i++) {
+      binding.handlePointerEvent(
+        PointerHoverEvent(position: at, kind: PointerDeviceKind.mouse),
+      );
+      binding.handlePointerEvent(
+        PointerScrollEvent(
+          position: at,
+          scrollDelta: Offset(0, dy),
+          kind: PointerDeviceKind.mouse,
+        ),
+      );
+      await _wait(130);
+    }
+    await _wait(340);
+  }
+
   /// 截图输出目录：桌面端默认 `report_assets/shots`；
   /// 移动端没有可写的当前工作目录，默认写到应用私有目录 `files/shots`。
   Future<Directory> _resolveShotDir() async {
@@ -114,6 +148,7 @@ class _CaptureShellState extends State<_CaptureShell> {
   }
 
   Future<void> _shot(String name) async {
+    await _hoverAway();
     await _wait();
     final boundary =
         _boundaryKey.currentContext?.findRenderObject()
@@ -321,11 +356,22 @@ class _CaptureShellState extends State<_CaptureShell> {
 
     // 16. 及格线调整为 65
     await provider.setPassingLine(65);
+    // 设置页较长，及格线卡片在下方，先滚动到可视区再截图，
+    // 让滑块与「当前 65 分」同时入镜。
+    await _scrollBy(150, times: 4);
     await _shot('settings_65');
+    await _scrollBy(-150, times: 4);
 
     // 17. 返回概览，观察及格线变化后的统计
     shell?.goTo(0);
     await _shot('dashboard_65');
+
+    // 17.1 及格线 65 下的不及格名单（应为 2 人），与 60 分状态形成对照
+    shell?.goTo(1);
+    provider.setFilter(StudentFilter.fail);
+    await _shot('students_65_fail');
+    provider.setFilter(StudentFilter.all);
+
     await provider.setPassingLine(60);
     shell?.goTo(1);
     await _shot('students_60');

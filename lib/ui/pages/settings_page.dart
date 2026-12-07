@@ -485,10 +485,15 @@ class _ThemeCard extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               // 宽屏一行四张；手机竖屏两列两行；极窄屏单列。
-              final columns = constraints.maxWidth >= 620
-                  ? 4
-                  : (constraints.maxWidth >= 340 ? 2 : 1);
+              // 用「卡片最小宽度」推算列数，避免密度不同的机型
+              // （384dp / 411dp）落在固定阈值两侧而出现单列。
               const gap = 10.0;
+              final columns = gridColumns(
+                constraints.maxWidth,
+                minTileWidth: 145,
+                spacing: gap,
+                maxColumns: 4,
+              );
               final itemWidth =
                   (constraints.maxWidth - gap * (columns - 1)) / columns;
               return Wrap(

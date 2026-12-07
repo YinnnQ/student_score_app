@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
@@ -180,18 +180,15 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ),
               ];
-              // 桌面 4 列 → 平板/手机 2 列 → 超窄屏 1 列。
-              // 这里用「单卡最小宽度」判断，而不是固定屏宽阈值：
-              // 网格拿到的是去掉左右内边距后的内容宽度，密度不同的机型
-              // （384dp / 411dp）会正好落在阈值两侧，导致同样的视觉宽度
-              // 一个单列、一个双列。
-              const minTileWidth = 160.0;
-              final columns = constraints.maxWidth >= 880
-                  ? 4
-                  : constraints.maxWidth >= minTileWidth * 2 + 14
-                  ? 2
-                  : 1;
+              // 按「单卡最小宽度」推算列数，与屏幕密度无关，
+              // 避免 384dp / 411dp 机型出现一个单列一个双列。
               const spacing = 14.0;
+              final columns = gridColumns(
+                constraints.maxWidth,
+                minTileWidth: 160,
+                spacing: spacing,
+                maxColumns: 4,
+              );
               final itemWidth =
                   (constraints.maxWidth - spacing * (columns - 1)) / columns;
               return Wrap(

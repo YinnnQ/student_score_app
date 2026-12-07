@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,6 +26,22 @@ class AppBreakpoints {
 
 /// 判断给定宽度是否应使用移动端（窄屏）布局。
 bool isCompactWidth(double width) => width < AppBreakpoints.wide;
+/// 按「最小卡片宽度」推算网格列数。
+///
+/// 直接按屏幕宽度写死阈值容易出错：网格拿到的是去掉内边距后的**内容宽度**，
+/// 同一视觉宽度在不同密度机型上会落到阈值两侧（例如 384dp 与 411dp 的机器），
+/// 结果一端单列、一端双列。这里改为判断「这块宽度能放下几张最小宽度的卡片」，
+/// 与屏幕密度无关，也与机型无关。
+int gridColumns(
+  double contentWidth, {
+  required double minTileWidth,
+  double spacing = 12,
+  int maxColumns = 4,
+}) {
+  if (contentWidth <= 0) return 1;
+  final fit = ((contentWidth + spacing) / (minTileWidth + spacing)).floor();
+  return fit.clamp(1, maxColumns);
+}
 
 /// 页面中常用的响应式取值，避免各处重复写 MediaQuery。
 extension ResponsiveContext on BuildContext {

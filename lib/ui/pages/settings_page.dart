@@ -89,20 +89,10 @@ class SettingsPage extends StatelessWidget {
         title: '关于本系统',
         value: 'v${AppInfo.version}',
         unit: '',
-        caption: '构建号 ${AppInfo.build} · Flutter 3.50.1',
+        caption: '构建号 ${AppInfo.build} · 本地存储 · 不联网',
         onTap: () => _openSheet(context, '关于本系统', _AboutCard(provider: provider)),
       ),
     ];
-
-    final privacy = _SettingTile(
-      icon: Icons.shield_outlined,
-      accent: palette.sidebarGlowPrimary,
-      title: '本地优先 · 隐私安全',
-      value: '100',
-      unit: '% 本地',
-      caption: 'SQLite 单机存储 · 不联网 · 不上传',
-      onTap: () => _openSheet(context, '本地优先 · 隐私安全', _PrivacyDetail(provider: provider)),
-    );
 
     return SingleChildScrollView(
       padding: context.pagePadding,
@@ -132,7 +122,6 @@ class SettingsPage extends StatelessWidget {
                     children: [
                       for (final tile in tiles)
                         SizedBox(width: itemWidth, child: tile),
-                      SizedBox(width: itemWidth, child: privacy),
                     ],
                   );
                 },
@@ -1086,68 +1075,6 @@ class _MiniThemePreview extends StatelessWidget {
   }
 }
 
-/// 本地优先与隐私说明：补全左列底部，同时让设置页的“本机数据”语义更完整。
-class _PrivacyNote extends StatelessWidget {
-  const _PrivacyNote();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final palette = context.palette;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: palette.brandGradient,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: const Icon(
-              Icons.shield_outlined,
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '本地优先 · 隐私安全',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '学生、成绩与配置只保存在本机 SQLite，不联网上传；'
-                  '备份文件由你手动导出与保管。',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    height: 1.5,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// 数据管理。
 class _DataCard extends StatelessWidget {
   const _DataCard({required this.provider});
@@ -2019,14 +1946,39 @@ class _AboutCard extends StatelessWidget {
                 Pill(label: tech, color: scheme.primary),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            '本系统为单机离线应用，不采集、不上传任何个人数据；'
-            '所有学生信息与成绩均保存在本机 SQLite 数据库文件中。',
-            style: TextStyle(
-              fontSize: 10,
-              height: 1.6,
-              color: scheme.onSurfaceVariant,
+          const SizedBox(height: 14),
+          Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(Icons.shield_outlined, size: 15, color: scheme.primary),
+              const SizedBox(width: 6),
+              const Text(
+                '数据与隐私',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _privacyRow(scheme, Icons.storage_rounded, '数据只存本机',
+              '数据库路径：${provider.dataPath}'),
+          _privacyRow(scheme, Icons.wifi_off_rounded, '不联网、不上传',
+              '未申请网络权限，没有云端同步，也没有任何统计上报。'),
+          _privacyRow(scheme, Icons.lock_outline_rounded, '无需账号密码',
+              '单机单人使用，启动即用；不保存任何账号信息。'),
+          _privacyRow(scheme, Icons.save_alt_rounded, '备份由你掌握',
+              '在「数据管理」导出 JSON 备份，文件保存在本机目录，不经过服务器。'),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '当前数据：${provider.students.length} 名学生 · '
+              '${provider.courses.length} 门课程 · ${provider.exams.length} 场考试',
+              style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
             ),
           ),
         ],
@@ -2592,6 +2544,44 @@ class _ProfileHero extends StatelessWidget {
 
 /// 设置入口卡：对齐「在册学生」那张指标卡的版式——
 /// 顶部图标块 + 标题，中间大号数值 + 单位，底部说明与彩色进度条。
+Widget _privacyRow(
+  ColorScheme scheme,
+  IconData icon,
+  String title,
+  String body,
+) => Padding(
+  padding: const EdgeInsets.only(bottom: 10),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, size: 13, color: scheme.primary),
+      const SizedBox(width: 7),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              body,
+              style: TextStyle(
+                fontSize: 10,
+                height: 1.5,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+
 class _SettingTile extends StatelessWidget {
   const _SettingTile({
     required this.icon,
@@ -2720,105 +2710,6 @@ class _SettingTile extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// 隐私详情弹窗：把「本地优先」讲清楚，而不是当一句摆设。
-class _PrivacyDetail extends StatelessWidget {
-  const _PrivacyDetail({required this.provider});
-
-  final StudentProvider provider;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final scheme = Theme.of(context).colorScheme;
-
-    Widget row(IconData icon, String title, String body) => Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, size: 16, color: scheme.primary),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  body,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.55,
-                    color: palette.sidebarMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          row(
-            Icons.storage_rounded,
-            '数据只存在本机',
-            '学生、课程、成绩与配置全部写入本机 SQLite 文件，'
-                '路径为 ${provider.dataPath}',
-          ),
-          row(
-            Icons.wifi_off_rounded,
-            '不联网、不上传',
-            '应用未申请网络权限，没有云端同步，也没有任何埋点或统计上报。',
-          ),
-          row(
-            Icons.lock_outline_rounded,
-            '无需账号与密码',
-            '单机单人使用，启动即用；不存在账号体系，也就没有账号泄露风险。',
-          ),
-          row(
-            Icons.save_alt_rounded,
-            '备份由你掌握',
-            '需要迁移或留档时，在「数据管理」导出 JSON 备份，文件保存在本机目录，不经过任何服务器。',
-          ),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '当前数据：${provider.students.length} 名学生 · '
-              '${provider.courses.length} 门课程 · ${provider.exams.length} 场考试',
-              style: TextStyle(
-                fontSize: 10.5,
-                color: palette.navInactiveLabel,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

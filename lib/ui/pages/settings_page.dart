@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_theme.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../services/export_service.dart';
@@ -36,10 +37,6 @@ class SettingsPage extends StatelessWidget {
 
     final leftColumn = Column(
       children: [
-        if (onOpenManage != null) ...[
-          _ManageEntryCard(onTap: onOpenManage!),
-          const SizedBox(height: 16),
-        ],
         const _ClassEntryCard(),
         const SizedBox(height: 16),
         _ThemeCard(settings: settings),
@@ -62,7 +59,7 @@ class SettingsPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SettingsHero(provider: provider, settings: settings),
+          _ProfileCard(provider: provider, settings: settings),
           const SizedBox(height: 16),
           if (compact)
             Column(
@@ -1580,80 +1577,6 @@ class _ClassEntryCard extends StatelessWidget {
   }
 }
 
-/// 课程与考试管理入口（移动端折叠在设置页中的入口卡片）。
-class _ManageEntryCard extends StatelessWidget {
-  const _ManageEntryCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final provider = context.watch<StudentProvider>();
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(
-                    Icons.school_outlined,
-                    size: 20,
-                    color: scheme.primary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        '课程与考试管理',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${provider.courses.length} 门课程 · '
-                        '${provider.exams.length} 场考试，可增删改与调整排序',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// 备份中心：列出时间、数据量与大小，选中后才进入恢复确认。
 class _BackupCenterDialog extends StatelessWidget {
   const _BackupCenterDialog({required this.backups});
@@ -2073,6 +1996,171 @@ class _CollapsibleSectionState extends State<_CollapsibleSection> {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// 设置页顶部：当前登录教师的个人资料卡。
+///
+/// 把「我是谁、当前策略是什么、怎么退出」集中放在最上方，
+/// 下面的分组设置只负责具体参数，避免一进页面就面对一堆开关。
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.provider, required this.settings});
+
+  final StudentProvider provider;
+  final SettingsProvider settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    final auth = context.watch<AuthProvider>();
+    final compact = MediaQuery.sizeOf(context).width < 900;
+
+    final pills = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        Pill(
+          label: '及格线 ${provider.passingLine.toStringAsFixed(0)} 分',
+          color: scheme.primary,
+          icon: Icons.rule_rounded,
+        ),
+        Pill(
+          label: settings.appearanceLabel,
+          color: scheme.tertiary,
+          icon: Icons.palette_outlined,
+        ),
+        Pill(
+          label: '本地 SQLite',
+          color: palette.success,
+          icon: Icons.storage_rounded,
+        ),
+      ],
+    );
+
+    final identity = Row(
+      children: [
+        Container(
+          width: 52,
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: palette.brandGradient,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(15),
+            boxShadow: [
+              BoxShadow(
+                color: scheme.primary.withValues(alpha: 0.22),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Text(
+            auth.userName.substring(0, 1),
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      auth.userName,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Pill(
+                    label: '已登录',
+                    color: palette.success,
+                    filled: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '成绩维护员 · ${AppInfo.className} · '
+                '${AppInfo.college}',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.4,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '账号 ${AppInfo.studentNo}',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.9),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final actions = Column(
+      crossAxisAlignment: compact
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        pills,
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => context.read<AuthProvider>().signOut(),
+          icon: const Icon(Icons.logout_rounded, size: 16),
+          label: const Text('退出登录', style: TextStyle(fontSize: 12)),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return AppCard(
+      child: compact
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                identity,
+                const SizedBox(height: 14),
+                actions,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: identity),
+                const SizedBox(width: 16),
+                actions,
+              ],
+            ),
     );
   }
 }

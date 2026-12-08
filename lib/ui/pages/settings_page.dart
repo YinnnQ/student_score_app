@@ -2306,7 +2306,7 @@ class _ManageEntryCard extends StatelessWidget {
 }
 
 
-/// 顶部个人资料：沿用首页 hero 卡的渐变底 + 右侧白色小卡。
+/// 顶部个人资料：三段式 hero 卡——身份 / 关键数据 / 当前策略，填满横向空间。
 class _ProfileHero extends StatelessWidget {
   const _ProfileHero({required this.provider, required this.settings});
 
@@ -2317,14 +2317,16 @@ class _ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final scheme = Theme.of(context).colorScheme;
-    final compact = MediaQuery.sizeOf(context).width < 860;
+    final compact = MediaQuery.sizeOf(context).width < 940;
     final auth = context.watch<AuthProvider>();
 
+    // —— 左：身份 ——
     final identity = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 56,
-          height: 56,
+          width: 54,
+          height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -2332,10 +2334,10 @@ class _ProfileHero extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: palette.heroShadow.withValues(alpha: 0.22),
+                color: palette.heroShadow.withValues(alpha: 0.20),
                 blurRadius: 14,
                 offset: const Offset(0, 6),
               ),
@@ -2344,79 +2346,143 @@ class _ProfileHero extends StatelessWidget {
           child: Text(
             AppInfo.developer.substring(0, 1),
             style: const TextStyle(
-              fontSize: 24,
+              fontSize: 23,
               fontWeight: FontWeight.w800,
               color: Colors.white,
             ),
           ),
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    AppInfo.developer,
+        const SizedBox(width: 13),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  AppInfo.developer,
+                  style: TextStyle(
+                    fontSize: 18,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
+                    color: palette.sidebarTitle,
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    auth.isLoggedIn ? '已登录' : '未登录',
                     style: TextStyle(
-                      fontSize: 19,
-                      height: 1.2,
-                      fontWeight: FontWeight.w800,
-                      color: palette.sidebarTitle,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: palette.sidebarGlowSecondary,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      auth.isLoggedIn ? '已登录' : '未登录',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: palette.sidebarGlowSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '成绩维护员 · ${AppInfo.className} · ${AppInfo.college}',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  height: 1.5,
-                  color: palette.navInactiveLabel,
                 ),
+              ],
+            ),
+            const SizedBox(height: 3),
+            Text(
+              '成绩维护员 · ${AppInfo.className}',
+              style: TextStyle(
+                fontSize: 11,
+                color: palette.navInactiveLabel,
               ),
-              const SizedBox(height: 2),
-              Text(
-                '账号 ${AppInfo.studentNo} · 单机离线 · ${auth.isLoggedIn ? '已登录' : '点右上角头像可登录'}',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  color: palette.sidebarMuted,
-                ),
-              ),
-            ],
+            ),
+            const SizedBox(height: 1),
+            Text(
+              AppInfo.college,
+              style: TextStyle(fontSize: 10, color: palette.sidebarMuted),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    // —— 中：三项关键数据（填补中间的空白） ——
+    Widget metric(String value, String label) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 20,
+            height: 1.1,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: palette.sidebarTitle,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(fontSize: 9.5, color: palette.sidebarMuted),
+        ),
+      ],
+    );
+
+    Widget divider() => Container(
+      width: 1,
+      height: 26,
+      color: palette.sidebarTitle.withValues(alpha: 0.10),
+    );
+
+    final metrics = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        metric('${provider.students.length}', '名学生'),
+        const SizedBox(width: 26),
+        divider(),
+        const SizedBox(width: 26),
+        metric('${provider.courses.length}', '门课程'),
+        const SizedBox(width: 26),
+        divider(),
+        const SizedBox(width: 26),
+        metric('${provider.exams.length}', '场考试'),
+      ],
+    );
+
+    // —— 右：当前策略 + 账号操作 ——
+    Widget kv(String label, String value) => Row(
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 10, color: palette.sidebarMuted),
+        ),
+        const Spacer(),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            color: palette.sidebarTitle,
           ),
         ),
       ],
     );
 
-    final summary = Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    final panel = Container(
+      width: 236,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: palette.isDark
             ? scheme.surfaceContainerHigh
-            : Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(16),
+            : Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: palette.isDark ? 0.06 : 0.9),
+        ),
         boxShadow: [
           BoxShadow(
             color: palette.heroPanelShadow.withValues(alpha: 0.10),
@@ -2431,16 +2497,12 @@ class _ProfileHero extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.tune_rounded,
-                size: 13,
-                color: palette.sidebarMuted,
-              ),
+              Icon(Icons.tune_rounded, size: 12, color: palette.sidebarMuted),
               const SizedBox(width: 5),
               Text(
                 '当前策略',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 9.5,
                   fontWeight: FontWeight.w700,
                   color: palette.sidebarMuted,
                 ),
@@ -2448,27 +2510,31 @@ class _ProfileHero extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          _kv(palette, '及格线', '${provider.passingLine.toStringAsFixed(0)} 分'),
+          kv('及格线', '${provider.passingLine.toStringAsFixed(0)} 分'),
           const SizedBox(height: 5),
-          _kv(palette, '配色', settings.appearanceLabel),
+          kv('配色', settings.appearanceLabel),
           const SizedBox(height: 5),
-          _kv(palette, '存储', '本地 SQLite'),
+          kv('存储', '本地 SQLite'),
           const SizedBox(height: 10),
           SizedBox(
-            height: 32,
+            height: 30,
+            width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => showLoginDialog(context),
               icon: Icon(
                 auth.isLoggedIn ? Icons.logout_rounded : Icons.login_rounded,
-                size: 15,
+                size: 14,
               ),
               label: Text(
                 auth.isLoggedIn ? '账号 / 退出' : '登录',
-                style: const TextStyle(fontSize: 11),
+                style: const TextStyle(fontSize: 10.5),
               ),
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                minimumSize: const Size(0, 32),
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 30),
+                side: BorderSide(
+                  color: palette.sidebarTitle.withValues(alpha: 0.18),
+                ),
               ),
             ),
           ),
@@ -2477,7 +2543,7 @@ class _ProfileHero extends StatelessWidget {
     );
 
     return Container(
-      padding: EdgeInsets.fromLTRB(compact ? 18 : 26, 20, compact ? 18 : 22, 20),
+      padding: const EdgeInsets.fromLTRB(22, 18, 18, 18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -2496,51 +2562,39 @@ class _ProfileHero extends StatelessWidget {
             color: palette.heroShadow.withValues(
               alpha: palette.isDark ? 0.22 : 0.12,
             ),
-            blurRadius: 28,
+            blurRadius: 26,
             offset: const Offset(0, 12),
           ),
         ],
       ),
       child: compact
           ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [identity, const SizedBox(height: 14), summary],
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                identity,
+                const SizedBox(height: 14),
+                metrics,
+                const SizedBox(height: 14),
+                panel,
+              ],
             )
           : Row(
               children: [
-                Expanded(child: identity),
-                const SizedBox(width: 20),
-                SizedBox(width: 240, child: summary),
+                identity,
+                const SizedBox(width: 26),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: metrics,
+                  ),
+                ),
+                panel,
               ],
             ),
     );
   }
-
-  Widget _kv(AppPalette palette, String label, String value) => Row(
-    children: [
-      SizedBox(
-        width: 44,
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 10.5, color: palette.sidebarMuted),
-        ),
-      ),
-      Expanded(
-        child: Text(
-          value,
-          textAlign: TextAlign.right,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            color: palette.sidebarTitle,
-          ),
-        ),
-      ),
-    ],
-  );
 }
+
 
 /// 设置入口卡：对齐「在册学生」那张指标卡的版式——
 /// 顶部图标块 + 标题，中间大号数值 + 单位，底部说明与彩色进度条。

@@ -75,7 +75,7 @@ class SettingsPage extends StatelessWidget {
       ),
       _SettingTile(
         icon: Icons.rule_rounded,
-        accent: const Color(0xFFC62828),
+        accent: const Color(0xFFE8A33D),
         title: '及格线设置',
         value: provider.passingLine.toStringAsFixed(0),
         unit: '分',

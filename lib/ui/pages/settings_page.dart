@@ -2400,28 +2400,25 @@ class _ProfileHero extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
                     AppInfo.college,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12.5,
                       height: 1.2,
-                      fontWeight: FontWeight.w600,
-                      color: palette.navInactiveLabel,
+                      fontWeight: FontWeight.w500,
+                      color: palette.sidebarMuted,
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 11,
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    color: palette.sidebarTitle.withValues(alpha: 0.16),
-                  ),
+                  const SizedBox(width: 10),
                   Text(
                     AppInfo.className,
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.2,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: palette.navInactiveLabel,
                     ),
                   ),

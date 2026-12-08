@@ -29,39 +29,38 @@ class ClassManageDialog extends StatelessWidget {
     final classes = provider.classes;
 
     return AlertDialog(
+      backgroundColor: scheme.surface,
       insetPadding: compact
-          ? const EdgeInsets.symmetric(horizontal: 18, vertical: 24)
-          : const EdgeInsets.all(32),
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 22)
+          : const EdgeInsets.all(24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
       contentPadding: EdgeInsets.fromLTRB(
+        compact ? 18 : 24,
+        0,
+        compact ? 18 : 24,
         compact ? 16 : 22,
-        compact ? 16 : 22,
-        compact ? 16 : 22,
-        8,
       ),
       titlePadding: EdgeInsets.fromLTRB(
-        compact ? 16 : 22,
-        compact ? 16 : 22,
-        compact ? 16 : 22,
-        0,
+        compact ? 18 : 24,
+        compact ? 16 : 20,
+        12,
+        compact ? 12 : 16,
       ),
       title: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  scheme.primary.withValues(alpha: 0.18),
-                  scheme.secondary.withValues(alpha: 0.07),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: scheme.primary.withValues(alpha: 0.14)),
+              color: scheme.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(11),
             ),
             child: Icon(
               Icons.groups_2_rounded,
-              size: 21,
+              size: 18,
               color: scheme.primary,
             ),
           ),
@@ -72,9 +71,13 @@ class ClassManageDialog extends StatelessWidget {
               children: [
                 const Text(
                   '班级管理',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    letterSpacing: -0.2,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   '切换班级后，概览、学生、分析与成绩单都只看该班数据',
                   style: TextStyle(
@@ -86,14 +89,24 @@ class ClassManageDialog extends StatelessWidget {
               ],
             ),
           ),
+          IconButton(
+            tooltip: '关闭',
+            icon: const Icon(Icons.close_rounded, size: 19),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ],
       ),
       content: SizedBox(
-        width: 520,
+        width: 560,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              height: 1,
+              color: scheme.outlineVariant.withValues(alpha: 0.7),
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -173,12 +186,6 @@ class ClassManageDialog extends StatelessWidget {
         compact ? 12 : 22,
         compact ? 12 : 18,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('关闭'),
-        ),
-      ],
     );
   }
 

@@ -2547,18 +2547,28 @@ class _ProfileHero extends StatelessWidget {
       width: 250,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: palette.isDark
-            ? scheme.surfaceContainerHigh
-            : Colors.white.withValues(alpha: 0.94),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: palette.isDark
+              ? [
+                  scheme.surfaceContainerHigh,
+                  scheme.primary.withValues(alpha: 0.18),
+                ]
+              : [
+                  Colors.white.withValues(alpha: 0.97),
+                  scheme.primary.withValues(alpha: 0.07),
+                ],
+        ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: palette.isDark ? 0.06 : 0.9),
+          color: Colors.white.withValues(alpha: palette.isDark ? 0.10 : 0.9),
         ),
         boxShadow: [
           BoxShadow(
-            color: palette.heroPanelShadow.withValues(alpha: 0.12),
-            blurRadius: 20,
-            offset: const Offset(0, 9),
+            color: palette.heroPanelShadow.withValues(alpha: 0.14),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -2579,24 +2589,40 @@ class _ProfileHero extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                width: 6,
-                height: 6,
+                padding: const EdgeInsets.fromLTRB(7, 3, 8, 3),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: auth.isLoggedIn
-                      ? const Color(0xFF22B07D)
-                      : palette.sidebarMuted,
+                  color: (auth.isLoggedIn
+                          ? const Color(0xFF22B07D)
+                          : palette.sidebarMuted)
+                      .withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
                 ),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                auth.isLoggedIn ? '已登录' : '未登录',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: auth.isLoggedIn
-                      ? const Color(0xFF1E9E70)
-                      : palette.sidebarMuted,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: auth.isLoggedIn
+                            ? const Color(0xFF1E9E70)
+                            : palette.sidebarMuted,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      auth.isLoggedIn ? '已登录' : '未登录',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        letterSpacing: 0.2,
+                        fontWeight: FontWeight.w700,
+                        color: auth.isLoggedIn
+                            ? const Color(0xFF15805A)
+                            : palette.sidebarMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -2606,9 +2632,9 @@ class _ProfileHero extends StatelessWidget {
             AppInfo.studentNo,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: 17,
-              height: 1.2,
-              letterSpacing: -0.2,
+              fontSize: 19,
+              height: 1.15,
+              letterSpacing: -0.3,
               fontWeight: FontWeight.w800,
               color: palette.sidebarTitle,
             ),
@@ -2617,23 +2643,25 @@ class _ProfileHero extends StatelessWidget {
           SizedBox(
             height: 34,
             width: double.infinity,
-            child: OutlinedButton.icon(
+            child: FilledButton.icon(
               onPressed: () => showLoginDialog(context),
               icon: Icon(
                 auth.isLoggedIn ? Icons.logout_rounded : Icons.login_rounded,
-                size: 14,
+                size: 15,
               ),
               label: Text(
                 auth.isLoggedIn ? '退出登录' : '登录',
-                style: const TextStyle(fontSize: 11.5),
-              ),
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 34),
-                foregroundColor: palette.sidebarTitle,
-                side: BorderSide(
-                  color: palette.sidebarTitle.withValues(alpha: 0.20),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
+              ),
+              style: FilledButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 36),
+                elevation: 0,
+                backgroundColor: scheme.primary.withValues(alpha: 0.12),
+                foregroundColor: scheme.primary,
               ),
             ),
           ),

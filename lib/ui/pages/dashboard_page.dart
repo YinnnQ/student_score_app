@@ -445,9 +445,15 @@ class _HeroBanner extends StatelessWidget {
     final bodyColor = isDark
         ? Colors.white.withValues(alpha: 0.74)
         : scheme.onSurfaceVariant;
+    final panelColor = isDark
+        ? Colors.white.withValues(alpha: 0.105)
+        : Colors.white.withValues(alpha: 0.92);
+    final panelBorder = isDark
+        ? Colors.white.withValues(alpha: 0.16)
+        : Colors.white;
     final chipColor = isDark
         ? Colors.white.withValues(alpha: 0.14)
-        : Colors.white.withValues(alpha: 0.95);
+        : Colors.white.withValues(alpha: 0.78);
     final chipBorder = isDark
         ? Colors.white.withValues(alpha: 0.14)
         : Colors.white.withValues(alpha: 0.96);
@@ -600,37 +606,9 @@ class _HeroBanner extends StatelessWidget {
         final dataPanel = Container(
           padding: EdgeInsets.all(compact ? 15 : 17),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [
-                      Color.alphaBlend(
-                        scheme.primary.withValues(alpha: 0.30),
-                        scheme.surfaceContainerHigh,
-                      ),
-                      Color.alphaBlend(
-                        scheme.secondary.withValues(alpha: 0.20),
-                        scheme.surfaceContainerHigh,
-                      ),
-                    ]
-                  : [
-                      Color.alphaBlend(
-                        scheme.primary.withValues(alpha: 0.10),
-                        Colors.white,
-                      ),
-                      Color.alphaBlend(
-                        scheme.secondary.withValues(alpha: 0.06),
-                        Colors.white,
-                      ),
-                    ],
-            ),
+            color: panelColor,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.16)
-                  : scheme.primary.withValues(alpha: 0.20),
-            ),
+            border: Border.all(color: panelBorder),
             boxShadow: isDark
                 ? null
                 : [

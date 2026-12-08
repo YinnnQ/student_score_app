@@ -112,7 +112,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
             children: [
               _buildHeader(context, provider, scheme),
               // 与标签页内容的上内边距保持一致（20），卡片之间纵向间距才相等
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               Container(
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardTheme.color,
@@ -244,7 +244,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
   ) {
     final noStudents = provider.students.isEmpty;
     return SingleChildScrollView(
-      padding: context.pagePadding,
+      padding: context.pagePadding.copyWith(top: 16),
       child: AppCard(
         padding: EdgeInsets.symmetric(
           horizontal: context.isCompactLayout ? 16 : 32,
@@ -860,12 +860,12 @@ class _TrendTab extends StatelessWidget {
     );
 
     return SingleChildScrollView(
-      padding: context.pagePadding,
+      padding: context.pagePadding.copyWith(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           trendCard,
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(
@@ -1570,7 +1570,7 @@ class _RiskTab extends StatelessWidget {
     );
 
     return SingleChildScrollView(
-      padding: context.pagePadding,
+      padding: context.pagePadding.copyWith(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1593,7 +1593,7 @@ class _RiskTab extends StatelessWidget {
                 ],
               ],
             ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth < 900) {
@@ -1619,7 +1619,7 @@ class _RiskTab extends StatelessWidget {
                     child: Column(
                       children: [
                         interventionCard,
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                         riskListCard,
                       ],
                     ),
@@ -1630,9 +1630,9 @@ class _RiskTab extends StatelessWidget {
                     child: Column(
                       children: [
                         modelCard,
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                         donutCard,
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                         factorCard,
                       ],
                     ),
@@ -2266,7 +2266,7 @@ class _WeaknessTab extends StatelessWidget {
     );
 
     return SingleChildScrollView(
-      padding: context.pagePadding,
+      padding: context.pagePadding.copyWith(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2295,7 +2295,7 @@ class _WeaknessTab extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           ruleCard,
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
                           distributionCard,
                         ],
                       ),
@@ -2305,7 +2305,7 @@ class _WeaknessTab extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(

@@ -2544,14 +2544,32 @@ class _ProfileHero extends StatelessWidget {
     );
 
     final panel = Container(
-      width: 252,
+      width: 250,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: palette.isDark
-            ? scheme.surfaceContainerHigh
-            : Colors.white.withValues(alpha: 0.97),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          // 用不透明色合成，避免 hero 渐变透过卡片显得发紫
+          colors: palette.isDark
+              ? [
+                  scheme.surfaceContainerHigh,
+                  Color.alphaBlend(
+                    scheme.primary.withValues(alpha: 0.16),
+                    scheme.surfaceContainerHigh,
+                  ),
+                ]
+              : [
+                  Colors.white,
+                  Color.alphaBlend(
+                    scheme.primary.withValues(alpha: 0.05),
+                    Colors.white,
+                  ),
+                ],
+        ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: palette.isDark ? 0.10 : 0.92),
+          color: Colors.white.withValues(alpha: palette.isDark ? 0.10 : 0.9),
         ),
         boxShadow: [
           BoxShadow(
@@ -2561,113 +2579,106 @@ class _ProfileHero extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              // 左侧品牌色竖条：给白卡一个视觉锚点
-              Container(
-                width: 4,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: palette.brandGradient,
-                  ),
+              Text(
+                '登录账号',
+                style: TextStyle(
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700,
+                  color: palette.sidebarMuted,
                 ),
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            '登录账号',
-                            style: TextStyle(
-                              fontSize: 10,
-                              letterSpacing: 0.8,
-                              fontWeight: FontWeight.w700,
-                              color: palette.sidebarMuted,
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            width: 5,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: auth.isLoggedIn
-                                  ? const Color(0xFF1E9E70)
-                                  : palette.sidebarMuted,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            auth.isLoggedIn ? '已登录' : '未登录',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: auth.isLoggedIn
-                                  ? const Color(0xFF15805A)
-                                  : palette.sidebarMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        AppInfo.studentNo,
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontSize: 19,
-                          height: 1.15,
-                          letterSpacing: -0.3,
-                          fontWeight: FontWeight.w800,
-                          color: palette.sidebarTitle,
-                        ),
-                      ),
-                      const SizedBox(height: 13),
-                      SizedBox(
-                        height: 34,
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: () => showLoginDialog(context),
-                          icon: Icon(
-                            auth.isLoggedIn
-                                ? Icons.logout_rounded
-                                : Icons.login_rounded,
-                            size: 14,
-                          ),
-                          label: Text(
-                            auth.isLoggedIn ? '退出登录' : '登录',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(0, 34),
-                            foregroundColor: scheme.primary,
-                            side: BorderSide(
-                              color: scheme.primary.withValues(alpha: 0.35),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.fromLTRB(7, 3, 8, 3),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: (auth.isLoggedIn
+                            ? const Color(0xFF22B07D)
+                            : palette.sidebarMuted)
+                        .withValues(alpha: 0.20),
                   ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: auth.isLoggedIn
+                            ? const Color(0xFF1E9E70)
+                            : palette.sidebarMuted,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      auth.isLoggedIn ? '已登录' : '未登录',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        letterSpacing: 0.2,
+                        fontWeight: FontWeight.w700,
+                        color: auth.isLoggedIn
+                            ? const Color(0xFF15805A)
+                            : palette.sidebarMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 6),
+          Text(
+            AppInfo.studentNo,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 19,
+              height: 1.15,
+              letterSpacing: -0.3,
+              fontWeight: FontWeight.w800,
+              color: palette.sidebarTitle,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 34,
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => showLoginDialog(context),
+              icon: Icon(
+                auth.isLoggedIn ? Icons.logout_rounded : Icons.login_rounded,
+                size: 15,
+              ),
+              label: Text(
+                auth.isLoggedIn ? '退出登录' : '登录',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              style: FilledButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 36),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                backgroundColor: scheme.primary.withValues(alpha: 0.10),
+                foregroundColor: scheme.primary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
 

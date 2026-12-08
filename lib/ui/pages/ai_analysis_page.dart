@@ -405,9 +405,14 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
       ],
     );
     final numbers = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 12 : 18,
-        vertical: compact ? 8 : 14,
+      // 外框尺寸不变（左右 18、上下合计 28）；
+      // 数字行盒下方比上方多出约 4px 空白，故上 16 / 下 12 补偿，
+      // 使看到的四边留白相等。
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 18,
+        compact ? 9 : 15,
+        compact ? 12 : 18,
+        compact ? 7 : 13,
       ),
       decoration: BoxDecoration(
         color: panelColor,
@@ -448,7 +453,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
               ],
             )
           : Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   '需要关注',

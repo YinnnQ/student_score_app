@@ -2306,7 +2306,8 @@ class _ManageEntryCard extends StatelessWidget {
 }
 
 
-/// 顶部个人资料：三段式 hero 卡——身份 / 关键数据 / 当前策略，填满横向空间。
+/// 顶部个人资料：三段式 hero 卡——身份 / 关键数据 / 当前策略。
+/// 背景叠加与首页 hero 同款的四层装饰（两圈描边 + 两团柔光），让卡内不再空旷。
 class _ProfileHero extends StatelessWidget {
   const _ProfileHero({required this.provider, required this.settings});
 
@@ -2408,7 +2409,7 @@ class _ProfileHero extends StatelessWidget {
       ],
     );
 
-    // —— 中：三项关键数据（填补中间的空白） ——
+    // —— 中：三项关键数据 ——
     Widget metric(String value, String label) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -2478,7 +2479,7 @@ class _ProfileHero extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.isDark
             ? scheme.surfaceContainerHigh
-            : Colors.white.withValues(alpha: 0.92),
+            : Colors.white.withValues(alpha: 0.93),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
           color: Colors.white.withValues(alpha: palette.isDark ? 0.06 : 0.9),
@@ -2542,8 +2543,45 @@ class _ProfileHero extends StatelessWidget {
       ),
     );
 
+    // —— 背景装饰：与首页 hero 同一套四层图形 ——
+    Widget ring(double size, Color color, double strokeWidth) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: strokeWidth),
+      ),
+    );
+
+    Widget glow(double size, Color color) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    );
+
+    final content = compact
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              identity,
+              const SizedBox(height: 16),
+              metrics,
+              const SizedBox(height: 16),
+              panel,
+            ],
+          )
+        : Row(
+            children: [
+              identity,
+              const SizedBox(width: 26),
+              Expanded(
+                child: Align(alignment: Alignment.center, child: metrics),
+              ),
+              panel,
+            ],
+          );
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(26, 24, 22, 24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -2560,44 +2598,78 @@ class _ProfileHero extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: palette.heroShadow.withValues(
-              alpha: palette.isDark ? 0.22 : 0.12,
+              alpha: palette.isDark ? 0.22 : 0.14,
             ),
-            blurRadius: 26,
+            blurRadius: 28,
             offset: const Offset(0, 12),
           ),
         ],
       ),
-      child: compact
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                identity,
-                const SizedBox(height: 14),
-                metrics,
-                const SizedBox(height: 14),
-                panel,
-              ],
-            )
-          : Row(
-              children: [
-                identity,
-                const SizedBox(width: 26),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: metrics,
-                  ),
-                ),
-                panel,
-              ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
+          children: [
+            // 右上：细描边大圆
+            Positioned(
+              right: 320,
+              top: -210,
+              child: ring(
+                420,
+                palette.isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : scheme.primary.withValues(alpha: 0.18),
+                1.3,
+              ),
             ),
+            // 右上：实心柔光
+            Positioned(
+              right: 40,
+              top: -110,
+              child: glow(
+                260,
+                palette.isDark
+                    ? Colors.white.withValues(alpha: 0.04)
+                    : scheme.primary.withValues(alpha: 0.08),
+              ),
+            ),
+            // 左下：品牌光晕
+            Positioned(
+              left: 300,
+              bottom: -230,
+              child: glow(
+                360,
+                palette.heroGlow.withValues(alpha: 0.13),
+              ),
+            ),
+            // 右下：细描边圆
+            Positioned(
+              right: -70,
+              bottom: -150,
+              child: ring(
+                280,
+                palette.isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : scheme.secondary.withValues(alpha: 0.14),
+                1,
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                compact ? 20 : 26,
+                compact ? 20 : 24,
+                compact ? 20 : 22,
+                compact ? 20 : 24,
+              ),
+              child: content,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
 
-/// 设置入口卡：对齐「在册学生」那张指标卡的版式——
-/// 顶部图标块 + 标题，中间大号数值 + 单位，底部说明与彩色进度条。
 Widget _privacyRow(
   ColorScheme scheme,
   IconData icon,

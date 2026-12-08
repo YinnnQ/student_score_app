@@ -99,12 +99,12 @@ class SettingsPage extends StatelessWidget {
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1080),
+          constraints: const BoxConstraints(maxWidth: 1120),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _ProfileHero(provider: provider, settings: settings),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               LayoutBuilder(
                 builder: (context, constraints) {
                   const gap = 14.0;
@@ -2672,7 +2672,7 @@ class _SettingTile extends StatelessWidget {
       borderSide: BorderSide(color: accent.withValues(alpha: 0.15)),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -2711,7 +2711,7 @@ class _SettingTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
@@ -2744,7 +2744,7 @@ class _SettingTile extends StatelessWidget {
                 ],
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 7),
             Text(
               caption,
               maxLines: 1,
@@ -2754,7 +2754,7 @@ class _SettingTile extends StatelessWidget {
                 color: palette.sidebarMuted,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 15),
             Container(
               height: 3,
               decoration: BoxDecoration(

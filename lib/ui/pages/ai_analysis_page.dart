@@ -402,10 +402,54 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
         ),
       ],
     );
+    // 右侧数据卡：两个指标并排，与首页概览面板同款两列结构
+    Widget metric(String label, String value, String unit, Color color) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 9,
+                letterSpacing: 0.4,
+                fontWeight: FontWeight.w600,
+                color: bodyColor,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 24,
+                    height: 1,
+                    letterSpacing: -0.5,
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                ),
+                if (unit.isNotEmpty)
+                  Text(
+                    unit,
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: bodyColor.withValues(alpha: 0.60),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+
     final numbers = Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 12 : 16,
-        vertical: compact ? 8 : 12,
+        vertical: compact ? 9 : 12,
       ),
       decoration: BoxDecoration(
         color: panelColor,
@@ -445,44 +489,30 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                 ),
               ],
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '需要关注',
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: bodyColor,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
+          : IntrinsicHeight(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  metric(
+                    '需要关注',
+                    '$warningCount',
+                    ' / ${provider.analyses.length} 人',
+                    warningColor,
                   ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '$warningCount',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 26,
-                        height: 1,
-                        fontWeight: FontWeight.w800,
-                        color: warningColor,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    Text(
-                      ' / ${provider.analyses.length} 人',
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: bodyColor.withValues(alpha: 0.60),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  Container(
+                    width: 1,
+                    margin: const EdgeInsets.symmetric(horizontal: 14),
+                    color: bodyColor.withValues(alpha: 0.18),
+                  ),
+                  metric(
+                    '高风险',
+                    '${provider.riskSummary.high}',
+                    ' 人',
+                    warningColor,
+                  ),
+                ],
+              ),
             ),
     );
 

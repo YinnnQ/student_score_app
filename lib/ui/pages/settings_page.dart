@@ -2327,8 +2327,8 @@ class _ProfileHero extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 62,
-          height: 62,
+          width: 66,
+          height: 66,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -2348,7 +2348,7 @@ class _ProfileHero extends StatelessWidget {
           child: Text(
             AppInfo.developer.substring(0, 1),
             style: const TextStyle(
-              fontSize: 26,
+              fontSize: 27,
               fontWeight: FontWeight.w800,
               color: Colors.white,
             ),
@@ -2365,7 +2365,7 @@ class _ProfileHero extends StatelessWidget {
                 Text(
                   AppInfo.developer,
                   style: TextStyle(
-                    fontSize: 21,
+                    fontSize: 23,
                     height: 1.15,
                     letterSpacing: -0.2,
                     fontWeight: FontWeight.w800,
@@ -2393,86 +2393,26 @@ class _ProfileHero extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 7),
             Text(
               '成绩维护员 · ${AppInfo.className}',
               style: TextStyle(
-                fontSize: 12.5,
-                height: 1.35,
+                fontSize: 13,
+                height: 1.4,
                 color: palette.navInactiveLabel,
               ),
             ),
             Text(
               '${AppInfo.college} · 账号 ${AppInfo.studentNo}',
               style: TextStyle(
-                fontSize: 11.5,
-                height: 1.45,
+                fontSize: 12,
+                height: 1.5,
                 color: palette.sidebarMuted,
               ),
             ),
           ],
         ),
       ],
-    );
-
-    // —— 中：三项关键数据 ——
-    Widget metric(String value, String label) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: 27,
-            height: 1.05,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-            color: palette.sidebarTitle,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            height: 1.2,
-            letterSpacing: 0.2,
-            color: palette.sidebarMuted,
-          ),
-        ),
-      ],
-    );
-
-    Widget divider() => Container(
-      width: 1,
-      height: 34,
-      color: palette.sidebarTitle.withValues(alpha: 0.09),
-    );
-
-    final metricsStrip = Container(
-      padding: const EdgeInsets.fromLTRB(26, 14, 26, 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: palette.isDark ? 0.10 : 0.55),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: palette.isDark ? 0.14 : 0.85),
-        ),
-      ),
-      child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        metric('${provider.students.length}', '名学生'),
-        const SizedBox(width: 26),
-        divider(),
-        const SizedBox(width: 26),
-        metric('${provider.courses.length}', '门课程'),
-        const SizedBox(width: 26),
-        divider(),
-        const SizedBox(width: 26),
-        metric('${provider.exams.length}', '场考试'),
-      ],
-      ),
     );
 
     // —— 右：当前策略 + 账号操作 ——
@@ -2570,18 +2510,13 @@ class _ProfileHero extends StatelessWidget {
             children: [
               identity,
               const SizedBox(height: 16),
-              metricsStrip,
-              const SizedBox(height: 16),
               panel,
             ],
           )
         : Row(
             children: [
               identity,
-              const SizedBox(width: 26),
-              Expanded(
-                child: Align(alignment: Alignment.center, child: metricsStrip),
-              ),
+              const Spacer(),
               panel,
             ],
           );

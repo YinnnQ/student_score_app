@@ -135,7 +135,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                   isScrollable: false,
                   tabAlignment: TabAlignment.fill,
                   dividerColor: Colors.transparent,
-                  indicatorSize: TabBarIndicatorSize.label,
+                  indicatorSize: TabBarIndicatorSize.tab,
                   indicator: BoxDecoration(
                     color: scheme.primary.withValues(alpha: 0.11),
                     borderRadius: BorderRadius.circular(10),
@@ -160,9 +160,8 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
-                  // 左右等宽内边距：三段文字虽长短不同，但胶囊与胶囊之间的空隙相等
                   labelPadding: EdgeInsets.symmetric(
-                    horizontal: compact ? 12 : 22,
+                    horizontal: compact ? 4 : 0,
                   ),
                   onTap: _prefetchTab,
                   tabs: [
@@ -231,13 +230,9 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
     if (compact) {
       return FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1));
     }
-    // 固定标签宽度：三段文字长短不同，但胶囊等宽、间距因此严格相等
-    return SizedBox(
-      width: 132,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [Icon(icon, size: 15), const SizedBox(width: 6), Text(label)],
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [Icon(icon, size: 15), const SizedBox(width: 6), Text(label)],
     );
   }
 

@@ -298,9 +298,6 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
     final panelBorder = isDark
         ? Colors.white.withValues(alpha: 0.14)
         : Colors.white.withValues(alpha: 0.96);
-    final chipColor = isDark
-        ? Colors.white.withValues(alpha: 0.11)
-        : Colors.white.withValues(alpha: 0.78);
     final warningColor = palette.danger;
     final warningCount =
         provider.riskSummary.high + provider.riskSummary.middle;
@@ -341,15 +338,12 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
         Row(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: chipColor,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.transparent
-                      : Colors.white.withValues(alpha: 0.92),
-                ),
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.11)
+                    : Colors.white.withValues(alpha: 0.62),
+                borderRadius: BorderRadius.circular(7),
               ),
               child: Text(
                 '本地智能分析',
@@ -377,7 +371,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
             ),
           ],
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 10),
         Text(
           '让数据自己说话，让每一次干预更有依据',
           style: TextStyle(
@@ -388,7 +382,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
             height: 1.25,
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 8),
         Text(
           '看趋势、找风险、补短板，三个角度帮你看懂班级成绩，'
           '全部数据只在本机完成计算。',
@@ -582,11 +576,12 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                     ],
                   )
                 : Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       icon,
-                      const SizedBox(width: 15),
+                      const SizedBox(width: 18),
                       Expanded(child: texts),
-                      const SizedBox(width: 20),
+                      const SizedBox(width: 24),
                       numbers,
                     ],
                   ),
@@ -698,7 +693,7 @@ class _TrendTab extends StatelessWidget {
           if (hasTrendData) ...[
             const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [

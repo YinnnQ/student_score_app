@@ -130,34 +130,80 @@ class _ClassPickerSheet extends StatelessWidget {
               color: scheme.outlineVariant.withValues(alpha: 0.7),
             ),
             const SizedBox(height: 14),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: asDialog
-                    ? 400
+            Builder(
+              builder: (context) {
+                // 行高 54 + 间距 6：按对话框可用高度取整行，最后一行不会被切一半
+                const rowH = 56.0;
+                const gapY = 6.0;
+                // 头部 + 提示行 + 管理班级 + 内边距 的固定高度
+                const chromeH = 236.0;
+                const dialogMaxH = 620.0;
+                final maxH = asDialog
+                    ? dialogMaxH - chromeH
                     : (MediaQuery.sizeOf(context).height * 0.48).clamp(
                         220.0,
                         460.0,
+                      );
+                final maxRows =
+                    ((maxH + gapY) / (rowH + gapY)).floor().clamp(1, 12);
+                final rows = provider.classes.length < maxRows
+                    ? provider.classes.length
+                    : maxRows;
+                final listH = rows * (rowH + gapY) - gapY;
+                final canScroll = provider.classes.length > rows;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      height: listH,
+                      child: ListView.separated(
+                          padding: EdgeInsets.zero,
+                          itemCount: provider.classes.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: gapY),
+                          itemBuilder: (context, index) {
+                            final item = provider.classes[index];
+                            return SizedBox(
+                              height: rowH,
+                              child: _ClassOption(
+                                name: item.name,
+                                count: provider.studentCountOfClass(item.name),
+                                selected: item.name == className,
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                  provider.selectClass(item.name);
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                    ),
+                    if (canScroll) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.keyboard_double_arrow_down_rounded,
+                            size: 13,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '共 ${provider.classes.length} 个班，向下滚动查看更多',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-              ),
-              child: ListView.separated(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: provider.classes.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 6),
-                itemBuilder: (context, index) {
-                  final item = provider.classes[index];
-                  return _ClassOption(
-                    name: item.name,
-                    count: provider.studentCountOfClass(item.name),
-                    selected: item.name == className,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      provider.selectClass(item.name);
-                    },
-                  );
-                },
-              ),
+                    ],
+                  ],
+                );
+              },
             ),
+
             const SizedBox(height: 2),
             Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
             Material(

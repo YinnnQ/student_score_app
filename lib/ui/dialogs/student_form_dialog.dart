@@ -175,7 +175,7 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
     final examName = provider.currentExam?.name ?? '当前考试';
     final size = MediaQuery.sizeOf(context);
     final dialogWidth = (size.width * 0.72).clamp(560.0, 780.0);
-    final dialogHeight = (size.height * 0.90).clamp(520.0, 840.0);
+    final dialogHeight = (size.height - 48).clamp(520.0, 900.0);
 
     return AppDialogFrame(
       // 保存过程中禁止返回键关闭弹窗，避免出现“已写入但不刷新”的中间态
@@ -184,6 +184,7 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
       wideHeight: dialogHeight,
       // 高度贴合实际内容：空表单更矮，填满或报错时自动变高，始终不滚动
       fitContent: true,
+      bodyPadding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
       header: _buildHeader(context),
       body: Form(
         key: _formKey,
@@ -430,11 +431,12 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                       ),
+                      // 学分放进输入框内的 suffixText，不再占用一行 helper 高度
                       decoration: InputDecoration(
                         labelText: course.name,
                         hintText: '0 ~ 100',
-                        helperText: '学分 ${course.credit.toStringAsFixed(1)}',
-                        helperStyle: TextStyle(
+                        suffixText: '${course.credit.toStringAsFixed(1)} 学分',
+                        suffixStyle: TextStyle(
                           fontSize: 10.5,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),

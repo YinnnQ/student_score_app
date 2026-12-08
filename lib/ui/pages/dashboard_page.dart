@@ -607,15 +607,15 @@ class _HeroBanner extends StatelessWidget {
           padding: EdgeInsets.all(compact ? 15 : 17),
           decoration: BoxDecoration(
             color: panelColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: panelBorder),
             boxShadow: isDark
                 ? null
                 : [
                     BoxShadow(
-                      color: palette.heroPanelShadow.withValues(alpha: 0.12),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
+                      color: palette.heroPanelShadow.withValues(alpha: 0.20),
+                      blurRadius: 28,
+                      offset: const Offset(0, 12),
                     ),
                   ],
           ),
@@ -742,6 +742,27 @@ class _HeroBanner extends StatelessWidget {
             child: Stack(
               children: [
                 const Positioned.fill(child: HeroDecor()),
+                // 品牌薄雾：与设置页资料卡同一套处理，让底色更有层次
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            scheme.primary.withValues(
+                              alpha: isDark ? 0.16 : 0.075,
+                            ),
+                            scheme.secondary.withValues(
+                              alpha: isDark ? 0.10 : 0.045,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
                     compact ? 19 : 28,

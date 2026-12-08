@@ -146,9 +146,9 @@ class SettingsPage extends StatelessWidget {
       context: context,
       builder: (dialogContext) => Dialog(
         backgroundColor: scheme.surface,
-        insetPadding: const EdgeInsets.all(28),
+        insetPadding: const EdgeInsets.all(24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: scheme.outlineVariant),
         ),
         child: ConstrainedBox(
@@ -158,26 +158,27 @@ class SettingsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 18, 12, 14),
+                padding: const EdgeInsets.fromLTRB(24, 20, 12, 16),
                 child: Row(
                   children: [
                     if (icon != null) ...[
                       Container(
-                        width: 32,
-                        height: 32,
+                        width: 34,
+                        height: 34,
                         decoration: BoxDecoration(
                           color: scheme.primary.withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(11),
                         ),
-                        child: Icon(icon, size: 17, color: scheme.primary),
+                        child: Icon(icon, size: 18, color: scheme.primary),
                       ),
-                      const SizedBox(width: 11),
+                      const SizedBox(width: 12),
                     ],
                     Expanded(
                       child: Text(
                         title,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 15.5,
+                          letterSpacing: -0.2,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -196,7 +197,7 @@ class SettingsPage extends StatelessWidget {
               ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 22),
                   child: child,
                 ),
               ),
@@ -398,6 +399,43 @@ class _PassingLineCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 当前值：给弹窗一个明确的视觉落点
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                line.toStringAsFixed(0),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 34,
+                  height: 1.0,
+                  letterSpacing: -0.8,
+                  fontWeight: FontWeight.w800,
+                  color: palette.gold,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 5),
+                child: Text(
+                  '分 · 当前及格线',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '作用于「${provider.currentExam?.name ?? '当前考试'}」',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
           LayoutBuilder(
             builder: (context, constraints) {
               final sliderRow = Row(
@@ -1458,7 +1496,12 @@ class _DataCard extends StatelessWidget {
           children: [
             Text(
               label,
-              style: TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 10,
+                letterSpacing: 0.3,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
             const Spacer(),
             IconButton(
@@ -1533,19 +1576,19 @@ class _DataCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
         child: Row(
           children: [
             Container(
-              width: 30,
-              height: 30,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.09),
-                borderRadius: BorderRadius.circular(8),
+                color: color.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(9),
               ),
-              child: Icon(icon, size: 16, color: color),
+              child: Icon(icon, size: 16.5, color: color),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1553,14 +1596,17 @@ class _DataCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
+                      height: 1.25,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  const SizedBox(height: 1),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 9.8,
+                      fontSize: 10.2,
+                      height: 1.35,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -1570,7 +1616,7 @@ class _DataCard extends StatelessWidget {
             Icon(
               Icons.chevron_right_rounded,
               size: 16,
-              color: scheme.onSurfaceVariant,
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.75),
             ),
           ],
         ),

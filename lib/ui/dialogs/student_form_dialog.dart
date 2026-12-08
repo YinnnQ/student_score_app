@@ -175,7 +175,7 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
     final examName = provider.currentExam?.name ?? '当前考试';
     final size = MediaQuery.sizeOf(context);
     final dialogWidth = (size.width * 0.72).clamp(560.0, 780.0);
-    final dialogHeight = (size.height * 0.86).clamp(520.0, 760.0);
+    final dialogHeight = (size.height * 0.90).clamp(520.0, 840.0);
 
     return AppDialogFrame(
       // 保存过程中禁止返回键关闭弹窗，避免出现“已写入但不刷新”的中间态
@@ -194,17 +194,17 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
               subtitle: '学号在系统内唯一，保存时会自动校验重复',
               icon: Icons.badge_outlined,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             _buildBasicFields(context),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
             SectionHeader(
               title: '各科成绩（$examName）',
               subtitle: '成绩范围 0～100，允许 0 分，支持一位小数',
               icon: Icons.edit_note_rounded,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             _buildScoreFields(courses),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             _buildPreview(courses),
             if (_errorText != null) ...[
               const SizedBox(height: 14),
@@ -463,7 +463,7 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
     final gradeColor = AppTheme.gradeColor(grade);
     final compact = context.isCompactLayout;
     return Container(
-      padding: EdgeInsets.all(compact ? 13 : 16),
+      padding: EdgeInsets.all(compact ? 12 : 13),
       decoration: BoxDecoration(
         color: scheme.primary.withValues(alpha: 0.045),
         borderRadius: BorderRadius.circular(14),
@@ -504,50 +504,53 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _previewItem(
-                  '平均分',
-                  complete ? average.toStringAsFixed(2) : '--',
-                  scheme.onSurface,
+          // 成绩未填满时只保留提示文字，避免弹窗被撑高需要滚动
+          if (complete) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _previewItem(
+                    '平均分',
+                    complete ? average.toStringAsFixed(2) : '--',
+                    scheme.onSurface,
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _previewItem(
-                  '加权',
-                  complete ? weighted.toStringAsFixed(2) : '--',
-                  scheme.onSurface,
+                Expanded(
+                  child: _previewItem(
+                    '加权',
+                    complete ? weighted.toStringAsFixed(2) : '--',
+                    scheme.onSurface,
+                  ),
                 ),
-              ),
-              SizedBox(
-                width: 66,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '等级',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: scheme.onSurfaceVariant,
+                SizedBox(
+                  width: 66,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '等级',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    complete
-                        ? GradeBadge(grade: grade, size: 26)
-                        : Text(
-                            '--',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: gradeColor.withValues(alpha: 0.4),
+                      const SizedBox(height: 4),
+                      complete
+                          ? GradeBadge(grade: grade, size: 26)
+                          : Text(
+                              '--',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: gradeColor.withValues(alpha: 0.4),
+                              ),
                             ),
-                          ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );

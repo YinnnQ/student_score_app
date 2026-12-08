@@ -409,8 +409,17 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
       ),
       decoration: BoxDecoration(
         color: panelColor,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: panelBorder),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: palette.heroPanelShadow.withValues(alpha: 0.18),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
       ),
       child: compact
           ? Row(
@@ -485,15 +494,15 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
           colors: palette.heroGradient,
           stops: isDark ? null : const [0, 0.40, 0.76, 1],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.06)
-              : Colors.white.withValues(alpha: 0.90),
+              : Colors.white.withValues(alpha: 0.92),
         ),
         boxShadow: [
           BoxShadow(
-            color: palette.heroShadow.withValues(alpha: isDark ? 0.20 : 0.15),
+            color: palette.heroShadow.withValues(alpha: isDark ? 0.22 : 0.14),
             blurRadius: 28,
             offset: const Offset(0, 12),
           ),
@@ -528,6 +537,23 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.07)
                       : scheme.secondary.withValues(alpha: 0.20),
+                ),
+              ),
+            ),
+          ),
+          // 品牌薄雾：与首页 hero、设置页资料卡同一套处理
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      scheme.primary.withValues(alpha: isDark ? 0.16 : 0.075),
+                      scheme.secondary.withValues(alpha: isDark ? 0.10 : 0.045),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -77,7 +77,15 @@ class ClassManageDialog extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-
+                const SizedBox(height: 3),
+                Text(
+                  '切换班级后，概览、学生、分析与成绩单都只看该班数据',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    height: 1.4,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -98,16 +106,7 @@ class ClassManageDialog extends StatelessWidget {
               height: 1,
               color: scheme.outlineVariant.withValues(alpha: 0.7),
             ),
-            const SizedBox(height: 14),
-            Text(
-              '切换班级后，概览、学生、分析与成绩单都只看该班数据',
-              style: TextStyle(
-                fontSize: 10.5,
-                height: 1.45,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(

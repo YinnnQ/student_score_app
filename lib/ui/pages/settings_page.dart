@@ -399,7 +399,7 @@ class _PassingLineCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _DialogLabel('及格线', top: 0),
+          // 当前值：给弹窗一个明确的视觉落点
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -495,7 +495,7 @@ class _PassingLineCard extends StatelessWidget {
               );
             },
           ),
-          const _DialogLabel('影响统计', top: 14),
+          const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
@@ -624,7 +624,6 @@ class _ThemeCard extends StatelessWidget {
     final body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _DialogLabel('配色方案', top: 0),
           LayoutBuilder(
             builder: (context, constraints) {
               // 宽屏一行四张；手机竖屏两列两行；极窄屏单列。
@@ -655,9 +654,20 @@ class _ThemeCard extends StatelessWidget {
               );
             },
           ),
-          const _DialogLabel('明暗模式', top: 20),
+          const SizedBox(height: 16),
+          Container(
+            height: 1,
+            color: scheme.outlineVariant.withValues(alpha: 0.55),
+          ),
+          const SizedBox(height: 14),
           Row(
             children: [
+              Icon(
+                Icons.brightness_6_outlined,
+                size: 15,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 6),
               const Text(
                 '明暗模式',
                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
@@ -698,9 +708,15 @@ class _ThemeCard extends StatelessWidget {
               ),
             ],
           ),
-          const _DialogNote(
+          const SizedBox(height: 12),
+          Text(
             '四套配色都提供完整的浅色与深色版本；切换后侧边栏、图表、成绩单与弹窗会同步换色，'
             '选择会写入本地配置，重启后仍然保持。',
+            style: TextStyle(
+              fontSize: 10.5,
+              height: 1.6,
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ],
       );
@@ -1382,13 +1398,12 @@ class _DataCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _DialogLabel('存储位置', top: 0),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1404,7 +1419,7 @@ class _DataCard extends StatelessWidget {
               ],
             ),
           ),
-          const _DialogLabel('数据操作', top: 18),
+          const SizedBox(height: 12),
           _action(
             context,
             Icons.file_download_outlined,
@@ -1995,7 +2010,9 @@ class _AboutCard extends StatelessWidget {
               ),
             ],
           ),
-          const _DialogLabel('基本信息', top: 16),
+          const SizedBox(height: 12),
+          Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          const SizedBox(height: 8),
           const InfoLine(
             label: '开发者',
             value: '${AppInfo.developer}（${AppInfo.studentNo}）',
@@ -2006,7 +2023,7 @@ class _AboutCard extends StatelessWidget {
           ),
           const InfoLine(label: '课程', value: AppInfo.course),
           const InfoLine(label: '指导教师', value: AppInfo.teacher),
-          const _DialogLabel('技术栈', top: 14),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -2022,7 +2039,20 @@ class _AboutCard extends StatelessWidget {
                 Pill(label: tech, color: scheme.primary),
             ],
           ),
-          const _DialogLabel('数据与隐私', top: 18),
+          const SizedBox(height: 14),
+          Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(Icons.shield_outlined, size: 15, color: scheme.primary),
+              const SizedBox(width: 6),
+              const Text(
+                '数据与隐私',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           _privacyRow(scheme, Icons.storage_rounded, '数据只存本机',
               '数据库路径：${provider.dataPath}'),
           _privacyRow(scheme, Icons.wifi_off_rounded, '不联网、不上传',
@@ -2845,53 +2875,4 @@ class _SettingTile extends StatelessWidget {
     );
   }
 
-}
-
-/// 弹窗内的分段标题：统一字号、字距与上下留白。
-class _DialogLabel extends StatelessWidget {
-  const _DialogLabel(this.text, {this.top = 18});
-
-  final String text;
-  final double top;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.only(top: top, bottom: 8),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10.5,
-          letterSpacing: 0.5,
-          fontWeight: FontWeight.w700,
-          color: scheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
-/// 弹窗底部说明文字：统一 10.5 号、行高 1.55、次级灰。
-class _DialogNote extends StatelessWidget {
-  const _DialogNote(this.text, {this.top = 14});
-
-  final String text;
-  final double top;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.only(top: top),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10.5,
-          height: 1.55,
-          color: scheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
 }

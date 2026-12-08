@@ -2564,11 +2564,11 @@ class _ProfileHero extends StatelessWidget {
                 ]
               : [
                   Color.alphaBlend(
-                    scheme.primary.withValues(alpha: 0.14),
+                    scheme.primary.withValues(alpha: 0.10),
                     Colors.white,
                   ),
                   Color.alphaBlend(
-                    scheme.secondary.withValues(alpha: 0.10),
+                    scheme.secondary.withValues(alpha: 0.06),
                     Colors.white,
                   ),
                 ],
@@ -2579,9 +2579,9 @@ class _ProfileHero extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: palette.heroPanelShadow.withValues(alpha: 0.14),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            color: palette.heroPanelShadow.withValues(alpha: 0.20),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -2734,6 +2734,27 @@ class _ProfileHero extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(child: HeroDecor()),
+            // 在外层渐变上再叠一层品牌色薄雾，让资料卡底更有层次
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        scheme.primary.withValues(
+                          alpha: palette.isDark ? 0.16 : 0.075,
+                        ),
+                        scheme.secondary.withValues(
+                          alpha: palette.isDark ? 0.10 : 0.045,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 compact ? 20 : 28,

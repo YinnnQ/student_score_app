@@ -405,7 +405,10 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
       ],
     );
     final numbers = Container(
-      padding: EdgeInsets.all(compact ? 12 : 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 12 : 18,
+        vertical: compact ? 8 : 14,
+      ),
       decoration: BoxDecoration(
         color: panelColor,
         borderRadius: BorderRadius.circular(16),
@@ -451,7 +454,6 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                   '需要关注',
                   style: TextStyle(
                     fontSize: 9,
-                    height: 1.0,
                     color: bodyColor,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.4,
@@ -467,7 +469,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 30,
-                        height: 0.75,
+                        height: 1,
                         fontWeight: FontWeight.w800,
                         color: warningColor,
                         letterSpacing: -0.6,
@@ -477,7 +479,6 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                       ' / ${provider.analyses.length} 人',
                       style: TextStyle(
                         fontSize: 9,
-                        height: 0.75,
                         color: bodyColor.withValues(alpha: 0.60),
                       ),
                     ),

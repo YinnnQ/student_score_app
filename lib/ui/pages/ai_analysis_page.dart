@@ -378,7 +378,8 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
             ),
           ],
         ),
-        const SizedBox(height: 7),
+        // 实测校准：胶囊底→标题 与 标题→正文 的墨迹空隙相等
+        const SizedBox(height: 5),
         Text(
           '让数据自己说话，让每一次干预更有依据',
           style: TextStyle(
@@ -386,17 +387,17 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
             fontWeight: FontWeight.w800,
             color: titleColor,
             letterSpacing: -0.35,
-            height: 1.25,
+            height: 1.0,
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 8),
         Text(
           '看趋势、找风险、补短板，三个角度帮你看懂班级成绩，'
           '全部数据只在本机完成计算。',
           style: TextStyle(
             fontSize: compact ? 10.5 : 11.5,
             color: bodyColor,
-            height: 1.6,
+            height: 1.2,
           ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

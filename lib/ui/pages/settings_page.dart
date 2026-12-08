@@ -2403,7 +2403,7 @@ class _ProfileHero extends StatelessWidget {
               ),
             ),
             Text(
-              '${AppInfo.college} · 账号 ${AppInfo.studentNo}',
+              AppInfo.college,
               style: TextStyle(
                 fontSize: 12,
                 height: 1.5,
@@ -2462,7 +2462,7 @@ class _ProfileHero extends StatelessWidget {
               Icon(Icons.tune_rounded, size: 13, color: palette.sidebarMuted),
               const SizedBox(width: 6),
               Text(
-                '当前策略',
+                '当前账号',
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -2472,11 +2472,9 @@ class _ProfileHero extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          kv('及格线', '${provider.passingLine.toStringAsFixed(0)} 分'),
+          kv('状态', auth.isLoggedIn ? '已登录' : '未登录'),
           const SizedBox(height: 7),
-          kv('配色', settings.appearanceLabel),
-          const SizedBox(height: 7),
-          kv('存储', '本地 SQLite'),
+          kv('账号', AppInfo.studentNo),
           const SizedBox(height: 12),
           SizedBox(
             height: 34,

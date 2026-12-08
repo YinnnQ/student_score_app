@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
 import '../../providers/student_provider.dart';
 import '../dialogs/class_manage_dialog.dart';
+import '../dialogs/class_picker_sheet.dart';
 
 /// 班级选择器：点击即可切换，菜单底部提供“管理班级”入口。
 ///
@@ -179,6 +180,17 @@ class ClassSelector extends StatelessWidget {
               color: scheme.onSurfaceVariant,
             ),
           ],
+        ),
+      );
+    }
+
+    if (inline) {
+      return Tooltip(
+        message: '切换班级（当前 $className，$count 人）',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => showClassPickerSheet(context),
+          child: content,
         ),
       );
     }

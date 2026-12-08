@@ -2,12 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
+import '../responsive.dart';
 import '../../providers/student_provider.dart';
 import 'class_manage_dialog.dart';
 
 /// Android 班级切换底部弹层：全宽列表、人数、当前选中与管理入口。
 Future<void> showClassPickerSheet(BuildContext context) {
   final hostContext = context;
+  // 桌面：居中弹窗（与侧边栏班级卡点击一致）；移动端：底部弹层
+  if (!context.isCompactLayout) {
+    return showDialog<void>(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 430, maxHeight: 620),
+          child: _ClassPickerSheet(hostContext: hostContext, asDialog: true),
+        ),
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     useSafeArea: true,
@@ -18,9 +33,15 @@ Future<void> showClassPickerSheet(BuildContext context) {
 }
 
 class _ClassPickerSheet extends StatelessWidget {
-  const _ClassPickerSheet({required this.hostContext});
+  const _ClassPickerSheet({
+    required this.hostContext,
+    this.asDialog = false,
+  });
 
   final BuildContext hostContext;
+
+  /// 桌面以居中弹窗展示时，四角全圆角且不显示拖拽把手。
+  final bool asDialog;
 
   @override
   Widget build(BuildContext context) {
@@ -30,28 +51,33 @@ class _ClassPickerSheet extends StatelessWidget {
     final className = provider.selectedClassName;
 
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: asDialog
+            ? BorderRadius.circular(24)
+            : const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+      padding: EdgeInsets.fromLTRB(18, asDialog ? 18 : 10, 18, 16),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(2),
+            if (!asDialog) ...[
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
+            ],
             Row(
               children: [
                 Container(
@@ -100,10 +126,12 @@ class _ClassPickerSheet extends StatelessWidget {
             const SizedBox(height: 10),
             ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: (MediaQuery.sizeOf(context).height * 0.48).clamp(
-                  220.0,
-                  460.0,
-                ),
+                maxHeight: asDialog
+                    ? 400
+                    : (MediaQuery.sizeOf(context).height * 0.48).clamp(
+                        220.0,
+                        460.0,
+                      ),
               ),
               child: ListView.separated(
                 shrinkWrap: true,

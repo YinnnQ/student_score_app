@@ -400,11 +400,6 @@ class _PassingLineCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const _DialogLabel('及格线', top: 0),
-          _SheetCard(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -500,18 +495,13 @@ class _PassingLineCard extends StatelessWidget {
               );
             },
           ),
-              ],
-            ),
-          ),
-          const _DialogLabel('影响统计', top: 16),
+          const _DialogLabel('影响统计', top: 14),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.55),
-              ),
+              color: scheme.primary.withValues(alpha: 0.045),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.13)),
             ),
             child: Row(
               children: [
@@ -665,37 +655,26 @@ class _ThemeCard extends StatelessWidget {
               );
             },
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 20, bottom: 8),
-            child: Row(
-              children: [
-                Text(
-                  '明暗模式',
-                  style: TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 0.4,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurfaceVariant,
-                  ),
+          const _DialogLabel('明暗模式', top: 20),
+          Row(
+            children: [
+              const Text(
+                '明暗模式',
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              Text(
+                settings.themeLabel,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
                 ),
-                const Spacer(),
-                Text(
-                  settings.themeLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          _SheetCard(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          const SizedBox(height: 9),
+          Row(
             children: [
               _modeOption(
                 context,
@@ -717,10 +696,7 @@ class _ThemeCard extends StatelessWidget {
                 Icons.brightness_auto_outlined,
                 '跟随系统',
               ),
-                ],
-              ),
-              ],
-            ),
+            ],
           ),
           const _DialogNote(
             '四套配色都提供完整的浅色与深色版本；切换后侧边栏、图表、成绩单与弹窗会同步换色，'
@@ -1409,13 +1385,10 @@ class _DataCard extends StatelessWidget {
           const _DialogLabel('存储位置', top: 0),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.55),
-              ),
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1432,10 +1405,6 @@ class _DataCard extends StatelessWidget {
             ),
           ),
           const _DialogLabel('数据操作', top: 18),
-          _SheetCard(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: Column(
-              children: [
           _action(
             context,
             Icons.file_download_outlined,
@@ -1492,9 +1461,6 @@ class _DataCard extends StatelessWidget {
             '删除所有学生及成绩记录',
             scheme.error,
             () => _clear(context),
-          ),
-              ],
-            ),
           ),
         ],
       ),
@@ -2029,59 +1995,54 @@ class _AboutCard extends StatelessWidget {
               ),
             ],
           ),
-          const _DialogLabel('基本信息', top: 18),
-          _SheetCard(
-            child: Column(
-              children: const [
-                InfoLine(
-                  label: '开发者',
-                  value: '${AppInfo.developer}（${AppInfo.studentNo}）',
-                ),
-                InfoLine(
-                  label: '班级',
-                  value: '${AppInfo.college} ${AppInfo.className}',
-                ),
-                InfoLine(label: '课程', value: AppInfo.course),
-                InfoLine(label: '指导教师', value: AppInfo.teacher),
-              ],
-            ),
+          const _DialogLabel('基本信息', top: 16),
+          const InfoLine(
+            label: '开发者',
+            value: '${AppInfo.developer}（${AppInfo.studentNo}）',
           ),
-          const _DialogLabel('技术栈', top: 18),
-          _SheetCard(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final tech in [
-                  'Flutter',
-                  'Dart 3',
-                  'Provider',
-                  'SQLite',
-                  'Material 3',
-                  'CustomPainter',
-                ])
-                  Pill(label: tech, color: scheme.primary),
-              ],
-            ),
+          const InfoLine(
+            label: '班级',
+            value: '${AppInfo.college} ${AppInfo.className}',
+          ),
+          const InfoLine(label: '课程', value: AppInfo.course),
+          const InfoLine(label: '指导教师', value: AppInfo.teacher),
+          const _DialogLabel('技术栈', top: 14),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final tech in [
+                'Flutter',
+                'Dart 3',
+                'Provider',
+                'SQLite',
+                'Material 3',
+                'CustomPainter',
+              ])
+                Pill(label: tech, color: scheme.primary),
+            ],
           ),
           const _DialogLabel('数据与隐私', top: 18),
-          _SheetCard(
-            child: Column(
-              children: [
-                _privacyRow(scheme, Icons.storage_rounded, '数据只存本机',
-                    '数据库路径：${provider.dataPath}'),
-                _privacyRow(scheme, Icons.wifi_off_rounded, '不联网、不上传',
-                    '未申请网络权限，没有云端同步，也没有任何统计上报。'),
-                _privacyRow(scheme, Icons.lock_outline_rounded, '无需账号密码',
-                    '单机单人使用，启动即用；不保存任何账号信息。'),
-                _privacyRow(scheme, Icons.save_alt_rounded, '备份由你掌握',
-                    '在「数据管理」导出 JSON 备份，文件保存在本机目录，不经过服务器。',
-                    last: true),
-              ],
+          _privacyRow(scheme, Icons.storage_rounded, '数据只存本机',
+              '数据库路径：${provider.dataPath}'),
+          _privacyRow(scheme, Icons.wifi_off_rounded, '不联网、不上传',
+              '未申请网络权限，没有云端同步，也没有任何统计上报。'),
+          _privacyRow(scheme, Icons.lock_outline_rounded, '无需账号密码',
+              '单机单人使用，启动即用；不保存任何账号信息。'),
+          _privacyRow(scheme, Icons.save_alt_rounded, '备份由你掌握',
+              '在「数据管理」导出 JSON 备份，文件保存在本机目录，不经过服务器。'),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(10),
             ),
-          ),
-          const _DialogNote(
-            '学生、课程、成绩与配置全部保存在本机 SQLite 文件，不联网、不上传。',
+            child: Text(
+              '当前数据：${provider.students.length} 名学生 · '
+              '${provider.courses.length} 门课程 · ${provider.exams.length} 场考试',
+              style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+            ),
           ),
         ],
       ),
@@ -2713,10 +2674,9 @@ Widget _privacyRow(
   ColorScheme scheme,
   IconData icon,
   String title,
-  String body, {
-  bool last = false,
-}) => Padding(
-  padding: EdgeInsets.only(bottom: last ? 0 : 12),
+  String body,
+) => Padding(
+  padding: const EdgeInsets.only(bottom: 10),
   child: Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -2902,8 +2862,8 @@ class _DialogLabel extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11,
-          letterSpacing: 0.4,
+          fontSize: 10.5,
+          letterSpacing: 0.5,
           fontWeight: FontWeight.w700,
           color: scheme.onSurfaceVariant,
         ),
@@ -2927,36 +2887,11 @@ class _DialogNote extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 10.5,
           height: 1.55,
           color: scheme.onSurfaceVariant,
         ),
       ),
-    );
-  }
-}
-
-/// 弹窗内的分段卡片：统一底色、圆角、描边与内边距。
-class _SheetCard extends StatelessWidget {
-  const _SheetCard({required this.child, this.padding = const EdgeInsets.all(14)});
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.55),
-        ),
-      ),
-      child: child,
     );
   }
 }

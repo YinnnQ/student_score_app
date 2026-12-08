@@ -104,7 +104,7 @@ class SettingsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _ProfileHero(provider: provider, settings: settings),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               LayoutBuilder(
                 builder: (context, constraints) {
                   const gap = 14.0;
@@ -2481,7 +2481,7 @@ class _ProfileHero extends StatelessWidget {
             : Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: scheme.primary.withValues(alpha: palette.isDark ? 0.16 : 0.10),
+          color: Colors.white.withValues(alpha: palette.isDark ? 0.06 : 0.9),
         ),
         boxShadow: [
           BoxShadow(
@@ -2548,20 +2548,22 @@ class _ProfileHero extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            scheme.primary.withValues(alpha: palette.isDark ? 0.22 : 0.13),
-            scheme.secondary.withValues(alpha: palette.isDark ? 0.10 : 0.05),
-          ],
+          colors: palette.heroGradient,
+          stops: palette.isDark ? null : const [0, 0.42, 0.76, 1],
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: scheme.primary.withValues(alpha: palette.isDark ? 0.20 : 0.14),
+          color: palette.isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.white.withValues(alpha: 0.92),
         ),
         boxShadow: [
           BoxShadow(
-            color: scheme.primary.withValues(alpha: palette.isDark ? 0.26 : 0.14),
-            blurRadius: 30,
-            offset: const Offset(0, 14),
+            color: palette.heroShadow.withValues(
+              alpha: palette.isDark ? 0.22 : 0.12,
+            ),
+            blurRadius: 26,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -2667,8 +2669,7 @@ class _SettingTile extends StatelessWidget {
           accent.withValues(alpha: 0.012),
         ],
       ),
-      borderSide: BorderSide(color: accent.withValues(alpha: 0.16)),
-      showShadow: false,
+      borderSide: BorderSide(color: accent.withValues(alpha: 0.15)),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),

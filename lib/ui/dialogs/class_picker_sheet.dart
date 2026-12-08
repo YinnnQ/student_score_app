@@ -179,7 +179,7 @@ class _ClassPickerSheet extends StatelessWidget {
                         ),
                     ),
                     if (canScroll) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 10),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -204,12 +204,17 @@ class _ClassPickerSheet extends StatelessWidget {
               },
             ),
 
-            const SizedBox(height: 2),
-            Divider(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+            const SizedBox(height: 10),
+            Divider(
+              height: 1,
+              color: scheme.outlineVariant.withValues(alpha: 0.6),
+            ),
+            const SizedBox(height: 4),
             Material(
               color: Colors.transparent,
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                contentPadding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
+                minVerticalPadding: 12,
                 leading: Icon(
                   Icons.settings_outlined,
                   size: 20,

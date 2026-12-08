@@ -269,11 +269,6 @@ class AnalysisPage extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 12),
-          Text(
-            '说明：平均分为各科成绩的算术平均；标准差反映班级内部差距，值越大说明两极分化越明显。',
-            style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant),
-          ),
         ],
       ),
     );

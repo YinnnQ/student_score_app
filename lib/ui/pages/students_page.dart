@@ -393,7 +393,7 @@ class StudentsPageState extends State<StudentsPage> {
                   Flexible(
                     flex: 3,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 340),
+                      constraints: const BoxConstraints(maxWidth: 420),
                       child: search,
                     ),
                   ),
@@ -428,6 +428,13 @@ class StudentsPageState extends State<StudentsPage> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 42),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
+                        textStyle: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       icon: const Icon(Icons.add_rounded, size: 18),
                       label: const Text('新增学生'),
@@ -491,7 +498,13 @@ class StudentsPageState extends State<StudentsPage> {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 42),
-        padding: const EdgeInsets.symmetric(horizontal: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        foregroundColor: scheme.onSurface,
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        side: BorderSide(
+          color: scheme.outlineVariant.withValues(alpha: 0.7),
+        ),
       ),
       icon: Icon(icon, size: 17),
       label: Text(label),
@@ -534,8 +547,9 @@ class StudentsPageState extends State<StudentsPage> {
       child: Container(
         height: height,
         width: iconOnly ? 44 : null,
-        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : 12),
+        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : 14),
         decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color ?? scheme.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: scheme.outlineVariant.withValues(alpha: 0.7),
@@ -552,7 +566,13 @@ class StudentsPageState extends State<StudentsPage> {
             ),
             if (!iconOnly) ...[
               const SizedBox(width: 6),
-              Text(provider.sort.label, style: const TextStyle(fontSize: 12)),
+              Text(
+                provider.sort.label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(width: 4),
               Icon(
                 Icons.keyboard_arrow_down_rounded,

@@ -419,14 +419,37 @@ class _PassingLineCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(left: 5, bottom: 5),
-                child: Text(
-                  '分 · 当前及格线',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                padding: const EdgeInsets.only(left: 6, bottom: 6),
+                child: Row(
+                  children: [
+                    Text(
+                      '分',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.gold.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '当前及格线',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: palette.gold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const Spacer(),
@@ -479,6 +502,21 @@ class _PassingLineCard extends StatelessWidget {
                     ChoiceChip(
                       label: Text('${preset.toStringAsFixed(0)} 分'),
                       selected: (line - preset).abs() < 0.01,
+                      showCheckmark: false,
+                      labelStyle: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: (line - preset).abs() < 0.01
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
+                      selectedColor: scheme.primary.withValues(alpha: 0.12),
+                      backgroundColor: Colors.transparent,
+                      side: BorderSide(
+                        color: (line - preset).abs() < 0.01
+                            ? scheme.primary.withValues(alpha: 0.45)
+                            : scheme.outlineVariant.withValues(alpha: 0.8),
+                      ),
                       onSelected: (_) => provider.setPassingLine(preset),
                     ),
                 ],
@@ -2048,15 +2086,27 @@ class _AboutCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(Icons.shield_outlined, size: 15, color: scheme.primary),
-              const SizedBox(width: 6),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: Icon(Icons.shield_outlined, size: 14, color: scheme.primary),
+              ),
+              const SizedBox(width: 8),
               const Text(
                 '数据与隐私',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           _privacyRow(scheme, Icons.storage_rounded, '数据只存本机',
               '数据库路径：${provider.dataPath}'),
           _privacyRow(scheme, Icons.wifi_off_rounded, '不联网、不上传',

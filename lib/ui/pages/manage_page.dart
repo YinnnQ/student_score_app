@@ -147,17 +147,6 @@ class _ManagePageState extends State<ManagePage> {
             const SizedBox(height: 14),
             examCard,
           ],
-          const SizedBox(height: 14),
-          Text(
-            '提示：删除课程 / 考试会级联删除关联成绩记录（外键 ON DELETE CASCADE），'
-            '删除前请确认影响范围；学分直接参与「学分加权平均分」计算，'
-            '排序 / 次序用于控制列表与考试场次的先后顺序。',
-            style: TextStyle(
-              fontSize: 10.5,
-              height: 1.6,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
         ],
       ),
     );

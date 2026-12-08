@@ -55,10 +55,10 @@ class _ClassPickerSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: asDialog
-            ? BorderRadius.circular(24)
+            ? BorderRadius.circular(20)
             : const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.fromLTRB(18, asDialog ? 18 : 10, 18, 16),
+      padding: EdgeInsets.fromLTRB(asDialog ? 22 : 18, asDialog ? 20 : 10, asDialog ? 22 : 18, 16),
       child: SafeArea(
         top: false,
         child: Column(
@@ -85,15 +85,15 @@ class _ClassPickerSheet extends StatelessWidget {
                   height: 38,
                   decoration: BoxDecoration(
                     color: scheme.primary.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     Icons.groups_2_outlined,
-                    size: 20,
+                    size: 21,
                     color: scheme.primary,
                   ),
                 ),
-                const SizedBox(width: 11),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,15 +101,16 @@ class _ClassPickerSheet extends StatelessWidget {
                       const Text(
                         '切换班级',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 16.5,
                           fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         '当前 $className · ${provider.classes.length} 个班级',
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 11,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -123,7 +124,12 @@ class _ClassPickerSheet extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
+            Divider(
+              height: 1,
+              color: scheme.outlineVariant.withValues(alpha: 0.7),
+            ),
+            const SizedBox(height: 14),
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: asDialog
@@ -137,7 +143,7 @@ class _ClassPickerSheet extends StatelessWidget {
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 itemCount: provider.classes.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 7),
+                separatorBuilder: (_, _) => const SizedBox(height: 6),
                 itemBuilder: (context, index) {
                   final item = provider.classes[index];
                   return _ClassOption(
@@ -165,12 +171,12 @@ class _ClassPickerSheet extends StatelessWidget {
                 ),
                 title: const Text(
                   '管理班级',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
                   '新增、重命名或删除空班级',
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 10.5,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -217,9 +223,9 @@ class _ClassOption extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(13),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: selected
                   ? scheme.primary.withValues(alpha: 0.24)
@@ -229,17 +235,17 @@ class _ClassOption extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   color: selected
                       ? scheme.primary.withValues(alpha: 0.13)
                       : scheme.surfaceContainerHighest.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(9),
                 ),
                 child: Icon(
                   Icons.groups_2_outlined,
-                  size: 18,
+                  size: 17,
                   color: selected ? scheme.primary : scheme.onSurfaceVariant,
                 ),
               ),
@@ -251,7 +257,7 @@ class _ClassOption extends StatelessWidget {
                     Text(
                       name,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: selected ? scheme.primary : scheme.onSurface,
                       ),

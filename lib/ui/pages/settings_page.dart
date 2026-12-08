@@ -2360,27 +2360,74 @@ class _ProfileHero extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                AppInfo.developer,
-                style: TextStyle(
-                  fontSize: 24,
-                  height: 1.1,
-                  letterSpacing: -0.3,
-                  fontWeight: FontWeight.w800,
-                  color: palette.sidebarTitle,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    AppInfo.developer,
+                    style: TextStyle(
+                      fontSize: 24,
+                      height: 1.1,
+                      letterSpacing: -0.3,
+                      fontWeight: FontWeight.w800,
+                      color: palette.sidebarTitle,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(9, 3, 9, 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.86),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: scheme.primary.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: Text(
+                      '成绩管理员',
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                        color: scheme.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    AppInfo.college,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: palette.navInactiveLabel,
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 11,
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    color: palette.sidebarTitle.withValues(alpha: 0.16),
+                  ),
+                  Text(
+                    AppInfo.className,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: palette.navInactiveLabel,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
-              Text(
-                '成绩维护员 · ${AppInfo.className} · ${AppInfo.college}',
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.3,
-                  fontWeight: FontWeight.w600,
-                  color: palette.navInactiveLabel,
-                ),
-              ),
-              const SizedBox(height: 3),
               Text(
                 '负责本班成绩录入、统计分析、预警跟踪与成绩单导出，数据只保存在这台电脑。',
                 style: TextStyle(

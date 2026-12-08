@@ -1364,7 +1364,7 @@ class AppShellState extends State<AppShell>
                         ),
                       ),
                       Text(
-                        '成绩维护员',
+                        '成绩管理员',
                         style: TextStyle(
                           fontSize: 8.5,
                           height: 1.3,

@@ -2547,35 +2547,15 @@ class _ProfileHero extends StatelessWidget {
       width: 250,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          // 浅靛蓝 → 浅青绿实底，和 hero 同源但更饱和，避免整块发白
-          colors: palette.isDark
-              ? [
-                  Color.alphaBlend(
-                    scheme.primary.withValues(alpha: 0.30),
-                    scheme.surfaceContainerHigh,
-                  ),
-                  Color.alphaBlend(
-                    scheme.secondary.withValues(alpha: 0.20),
-                    scheme.surfaceContainerHigh,
-                  ),
-                ]
-              : [
-                  Color.alphaBlend(
-                    scheme.primary.withValues(alpha: 0.10),
-                    Colors.white,
-                  ),
-                  Color.alphaBlend(
-                    scheme.secondary.withValues(alpha: 0.06),
-                    Colors.white,
-                  ),
-                ],
-        ),
+        // 与首页「本次考试概览」面板同材质：半透明白 + 白描边
+        color: palette.isDark
+            ? Colors.white.withValues(alpha: 0.105)
+            : Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: scheme.primary.withValues(alpha: palette.isDark ? 0.28 : 0.20),
+          color: palette.isDark
+              ? Colors.white.withValues(alpha: 0.16)
+              : Colors.white,
         ),
         boxShadow: [
           BoxShadow(
@@ -2597,21 +2577,18 @@ class _ProfileHero extends StatelessWidget {
                   fontSize: 10,
                   letterSpacing: 0.8,
                   fontWeight: FontWeight.w700,
-                  color: scheme.primary.withValues(alpha: 0.78),
+                  color: palette.sidebarMuted,
                 ),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.fromLTRB(7, 3, 8, 3),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.94),
+                  color: (auth.isLoggedIn
+                          ? const Color(0xFF22B07D)
+                          : palette.sidebarMuted)
+                      .withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: (auth.isLoggedIn
-                            ? const Color(0xFF22B07D)
-                            : palette.sidebarMuted)
-                        .withValues(alpha: 0.20),
-                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -2679,7 +2656,7 @@ class _ProfileHero extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                backgroundColor: Colors.white.withValues(alpha: 0.96),
+                backgroundColor: scheme.primary.withValues(alpha: 0.10),
                 foregroundColor: scheme.primary,
               ),
             ),

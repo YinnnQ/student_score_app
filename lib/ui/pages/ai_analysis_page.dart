@@ -404,11 +404,10 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
         ),
       ],
     );
+    // 「需要关注」小卡：用 TextHeightBehavior 去掉首行上沿与末行下沿的多余行距，
+    // 这样 padding 的 16 就是眼睛看到的 16，四边真正等距。
     final numbers = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 12 : 18,
-        vertical: compact ? 8 : 14,
-      ),
+      padding: EdgeInsets.all(compact ? 12 : 16),
       decoration: BoxDecoration(
         color: panelColor,
         borderRadius: BorderRadius.circular(16),
@@ -423,69 +422,56 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                 ),
               ],
       ),
-      child: compact
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            compact ? '预警学生' : '需要关注',
+            textHeightBehavior: const TextHeightBehavior(
+              applyHeightToFirstAscent: false,
+              applyHeightToLastDescent: false,
+            ),
+            style: TextStyle(
+              fontSize: 9,
+              height: 1.0,
+              color: bodyColor,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+            ),
+          ),
+          SizedBox(height: compact ? 3 : 6),
+          Text.rich(
+            TextSpan(
               children: [
-                Text('预警学生', style: TextStyle(fontSize: 9.5, color: bodyColor)),
-                const SizedBox(width: 7),
-                Text(
-                  '$warningCount',
+                TextSpan(
+                  text: '$warningCount',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: 20,
+                    fontSize: compact ? 22 : 30,
                     fontWeight: FontWeight.w800,
                     color: warningColor,
+                    letterSpacing: -0.6,
                   ),
                 ),
-                Text(
-                  ' / ${provider.analyses.length}',
+                TextSpan(
+                  text: ' / ${provider.analyses.length} 人',
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w500,
                     color: bodyColor.withValues(alpha: 0.60),
                   ),
                 ),
               ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '需要关注',
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: bodyColor,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '$warningCount',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 30,
-                        height: 1,
-                        fontWeight: FontWeight.w800,
-                        color: warningColor,
-                        letterSpacing: -0.6,
-                      ),
-                    ),
-                    Text(
-                      ' / ${provider.analyses.length} 人',
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: bodyColor.withValues(alpha: 0.60),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ),
+            textHeightBehavior: const TextHeightBehavior(
+              applyHeightToFirstAscent: false,
+              applyHeightToLastDescent: false,
+            ),
+            style: const TextStyle(height: 1.0),
+          ),
+        ],
+      ),
     );
 
     return Container(

@@ -150,32 +150,82 @@ class ClassManageDialog extends StatelessWidget {
                 ),
               )
             else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 360),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: classes.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final item = classes[index];
-                    return _ClassRow(
-                      item: item,
-                      count: provider.studentCountOfClass(item.name),
-                      isCurrent: item.name == provider.selectedClassName,
-                      onSwitch: () async {
-                        final navigator = Navigator.of(context);
-                        await provider.selectClass(item.name);
-                        if (context.mounted) navigator.pop();
-                      },
-                      onRename: () => _rename(context, provider, item),
-                      onTransfer: () => showBatchTransferDialog(
-                        context,
-                        sourceClassName: item.name,
+              // 列表高度按整行取整，避免出现半截卡片；可滚动时底部渐隐提示
+              Builder(
+                builder: (context) {
+                  const rowHeight = 74.0;
+                  const gap = 8.0;
+                  final visibleRows = classes.length < 5 ? classes.length : 5;
+                  final listHeight = visibleRows * (rowHeight + gap) - gap;
+                  final canScroll = classes.length > visibleRows;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: listHeight,
+                        child: Stack(
+                          children: [
+                            ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemCount: classes.length,
+                              itemBuilder: (context, index) {
+                                final item = classes[index];
+                                return Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: index == classes.length - 1 ? 0 : gap,
+                                  ),
+                                  child: SizedBox(
+                                    height: rowHeight,
+                                    child: _ClassRow(
+                                      item: item,
+                                      count: provider.studentCountOfClass(item.name),
+                                      isCurrent:
+                                          item.name == provider.selectedClassName,
+                                      onSwitch: () async {
+                                        final navigator = Navigator.of(context);
+                                        await provider.selectClass(item.name);
+                                        if (context.mounted) navigator.pop();
+                                      },
+                                      onRename: () =>
+                                          _rename(context, provider, item),
+                                      onTransfer: () => showBatchTransferDialog(
+                                        context,
+                                        sourceClassName: item.name,
+                                      ),
+                                      onDelete: () =>
+                                          _delete(context, provider, item),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
-                      onDelete: () => _delete(context, provider, item),
-                    );
-                  },
-                ),
+                      if (canScroll) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.keyboard_double_arrow_down_rounded,
+                              size: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '共 ${classes.length} 个班，向下滚动查看更多',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
           ],
         ),

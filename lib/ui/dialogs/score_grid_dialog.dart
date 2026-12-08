@@ -337,6 +337,9 @@ class _ScoreGridDialogState extends State<ScoreGridDialog> {
       child: Dialog(
         insetPadding: const EdgeInsets.all(8),
         clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         child: AnimatedPadding(
           duration: const Duration(milliseconds: 150),
           padding: EdgeInsets.only(
@@ -400,8 +403,9 @@ class _ScoreGridDialogState extends State<ScoreGridDialog> {
                 Text(
                   '批量录入成绩 · ${exam?.name ?? '当前考试'}',
                   style: const TextStyle(
-                    fontSize: 15.5,
+                    fontSize: 16.5,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

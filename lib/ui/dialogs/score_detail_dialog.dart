@@ -382,15 +382,15 @@ class ScoreDetailDialog extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         compact ? 14 : 24,
-        compact ? 14 : 20,
+        compact ? 14 : 22,
         compact ? 6 : 16,
-        compact ? 12 : 18,
+        compact ? 12 : 16,
       ),
       child: Row(
         children: [
           Container(
-            width: compact ? 40 : 46,
-            height: compact ? 40 : 46,
+            width: compact ? 38 : 40,
+            height: compact ? 38 : 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -398,7 +398,7 @@ class ScoreDetailDialog extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(compact ? 12 : 14),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               analysis.student.name.isEmpty
@@ -424,8 +424,9 @@ class ScoreDetailDialog extends StatelessWidget {
                     Text(
                       analysis.student.name,
                       style: TextStyle(
-                        fontSize: compact ? 15.5 : 17,
-                        fontWeight: FontWeight.w700,
+                        fontSize: compact ? 15.5 : 16.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
                       ),
                     ),
                     GradeBadge(grade: analysis.grade, size: 25),

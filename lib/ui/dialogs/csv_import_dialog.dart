@@ -228,7 +228,11 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
               children: [
                 const Text(
                   '从 CSV 导入成绩',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
                 ),
                 const SizedBox(height: 3),
                 Text(

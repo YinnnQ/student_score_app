@@ -60,8 +60,11 @@ class _BatchTransferDialogState extends State<_BatchTransferDialog> {
 
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-      titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-      contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
+      contentPadding: const EdgeInsets.fromLTRB(22, 14, 22, 10),
       title: Row(
         children: [
           Container(
@@ -84,7 +87,11 @@ class _BatchTransferDialogState extends State<_BatchTransferDialog> {
               children: [
                 const Text(
                   '批量转班',
-                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+              fontSize: 16.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
                 ),
                 const SizedBox(height: 2),
                 Text(

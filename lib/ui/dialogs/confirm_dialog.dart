@@ -38,9 +38,12 @@ class ConfirmDialog extends StatelessWidget {
         compact ? 18 : 24,
         8,
       ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
       titlePadding: EdgeInsets.fromLTRB(
         compact ? 18 : 24,
-        compact ? 18 : 24,
+        compact ? 20 : 22,
         compact ? 18 : 24,
         0,
       ),
@@ -58,7 +61,7 @@ class ConfirmDialog extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: color.withValues(alpha: 0.16)),
             ),
             child: Icon(
@@ -74,7 +77,11 @@ class ConfirmDialog extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: 16.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
             ),
           ),
         ],

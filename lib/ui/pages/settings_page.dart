@@ -56,14 +56,13 @@ class SettingsPage extends StatelessWidget {
         onTap: () => showClassManageDialog(context),
       ),
       _SettingTile(
-        icon: Icons.rule_rounded,
+        icon: Icons.storage_rounded,
         accent: const Color(0xFF1565C0),
-        title: '及格线设置',
-        value: provider.passingLine.toStringAsFixed(0),
-        unit: '分',
-        caption: '及格 ${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
-            '/${provider.analyses.length} 人',
-        onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider)),
+        title: '数据管理',
+        value: '${provider.students.length}',
+        unit: '名学生',
+        caption: '备份 · 导出 · CSV 导入',
+        onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider)),
       ),
       _SettingTile(
         icon: Icons.palette_outlined,
@@ -75,13 +74,14 @@ class SettingsPage extends StatelessWidget {
         onTap: () => _openSheet(context, '外观主题', _ThemeCard(settings: settings)),
       ),
       _SettingTile(
-        icon: Icons.storage_rounded,
+        icon: Icons.rule_rounded,
         accent: const Color(0xFFC62828),
-        title: '数据管理',
-        value: '${provider.students.length}',
-        unit: '名学生',
-        caption: '备份 · 导出 · CSV 导入',
-        onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider)),
+        title: '及格线设置',
+        value: provider.passingLine.toStringAsFixed(0),
+        unit: '分',
+        caption: '及格 ${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
+            '/${provider.analyses.length} 人',
+        onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider)),
       ),
       _SettingTile(
         icon: Icons.info_outline_rounded,

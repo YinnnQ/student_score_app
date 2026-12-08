@@ -2550,26 +2550,32 @@ class _ProfileHero extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          // 用不透明色合成，避免 hero 渐变透过卡片显得发紫
+          // 浅靛蓝 → 浅青绿实底，和 hero 同源但更饱和，避免整块发白
           colors: palette.isDark
               ? [
-                  scheme.surfaceContainerHigh,
                   Color.alphaBlend(
-                    scheme.primary.withValues(alpha: 0.16),
+                    scheme.primary.withValues(alpha: 0.30),
+                    scheme.surfaceContainerHigh,
+                  ),
+                  Color.alphaBlend(
+                    scheme.secondary.withValues(alpha: 0.20),
                     scheme.surfaceContainerHigh,
                   ),
                 ]
               : [
-                  Colors.white,
                   Color.alphaBlend(
-                    scheme.primary.withValues(alpha: 0.05),
+                    scheme.primary.withValues(alpha: 0.14),
+                    Colors.white,
+                  ),
+                  Color.alphaBlend(
+                    scheme.secondary.withValues(alpha: 0.10),
                     Colors.white,
                   ),
                 ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: palette.isDark ? 0.10 : 0.9),
+          color: scheme.primary.withValues(alpha: palette.isDark ? 0.28 : 0.20),
         ),
         boxShadow: [
           BoxShadow(
@@ -2591,14 +2597,14 @@ class _ProfileHero extends StatelessWidget {
                   fontSize: 10,
                   letterSpacing: 0.8,
                   fontWeight: FontWeight.w700,
-                  color: palette.sidebarMuted,
+                  color: scheme.primary.withValues(alpha: 0.78),
                 ),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.fromLTRB(7, 3, 8, 3),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: Colors.white.withValues(alpha: 0.94),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: (auth.isLoggedIn
@@ -2673,7 +2679,7 @@ class _ProfileHero extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                backgroundColor: scheme.primary.withValues(alpha: 0.10),
+                backgroundColor: Colors.white.withValues(alpha: 0.96),
                 foregroundColor: scheme.primary,
               ),
             ),

@@ -111,7 +111,8 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
           child: Column(
             children: [
               _buildHeader(context, provider, scheme),
-              const SizedBox(height: 12),
+              // 与标签页内容的上内边距保持一致（20），卡片之间纵向间距才相等
+              const SizedBox(height: 20),
               Container(
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardTheme.color,
@@ -864,7 +865,7 @@ class _TrendTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           trendCard,
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(
@@ -1592,7 +1593,7 @@ class _RiskTab extends StatelessWidget {
                 ],
               ],
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth < 900) {
@@ -1618,7 +1619,7 @@ class _RiskTab extends StatelessWidget {
                     child: Column(
                       children: [
                         interventionCard,
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
                         riskListCard,
                       ],
                     ),
@@ -1629,9 +1630,9 @@ class _RiskTab extends StatelessWidget {
                     child: Column(
                       children: [
                         modelCard,
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
                         donutCard,
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
                         factorCard,
                       ],
                     ),
@@ -2304,7 +2305,7 @@ class _WeaknessTab extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(

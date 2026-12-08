@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -849,7 +849,7 @@ class StudentsPageState extends State<StudentsPage> {
             child: Text('预警', style: style, textAlign: TextAlign.center),
           ),
           SizedBox(
-            width: 160,
+            width: 122,
             child: Text('操作', style: style, textAlign: TextAlign.right),
           ),
         ],
@@ -1302,12 +1302,6 @@ class _StudentCard extends StatelessWidget {
                       )
                     else ...[
                       AppIconAction(
-                        icon: Icons.visibility_outlined,
-                        tooltip: '查看详情',
-                        color: scheme.primary,
-                        onPressed: onDetail,
-                      ),
-                      AppIconAction(
                         icon: Icons.edit_outlined,
                         tooltip: '编辑',
                         onPressed: onEdit,
@@ -1435,8 +1429,8 @@ class _StudentRowState extends State<_StudentRow> {
       onExit: (_) => setState(() => _hover = false),
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        // 桌面端保留双击查看详情，避免单击误触（移动端使用卡片单击）
-        onDoubleTap: widget.onDetail,
+        // 整行单击即查看详情；编辑、删除等操作仍由行尾按钮处理
+        onTap: widget.onDetail,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           color: _hover
@@ -1625,7 +1619,7 @@ class _StudentRowState extends State<_StudentRow> {
                 ),
               ),
               SizedBox(
-                width: 160,
+                width: 122,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -1634,12 +1628,6 @@ class _StudentRowState extends State<_StudentRow> {
                       '成绩单',
                       scheme.primary,
                       widget.onReport,
-                    ),
-                    _rowAction(
-                      Icons.visibility_outlined,
-                      '查看详情',
-                      scheme.primary,
-                      widget.onDetail,
                     ),
                     _rowAction(
                       Icons.edit_outlined,

@@ -50,52 +50,45 @@ class _LoginDialogState extends State<_LoginDialog> {
     final scheme = Theme.of(context).colorScheme;
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: scheme.surface,
       insetPadding: const EdgeInsets.all(24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: scheme.outlineVariant),
-            boxShadow: [
-              BoxShadow(
-                color: scheme.shadow.withValues(alpha: 0.16),
-                blurRadius: 30,
-                offset: const Offset(0, 14),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // —— 头部：图标 + 标题 + 关闭 ——
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 12, 16),
+              child: Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      color: scheme.primary.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(11),
                     ),
                     child: Icon(
                       auth.isLoggedIn
                           ? Icons.verified_user_outlined
                           : Icons.login_rounded,
-                      size: 19,
+                      size: 18,
                       color: scheme.primary,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       auth.isLoggedIn ? '当前账号' : '登录',
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 15.5,
+                        letterSpacing: -0.2,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -107,123 +100,186 @@ class _LoginDialogState extends State<_LoginDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              if (auth.isLoggedIn) ...[
-                Text(
-                  '${auth.userName} · 成绩维护员',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '账号 ${AppInfo.studentNo} · ${AppInfo.className}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    await context.read<AuthProvider>().signOut();
-                    if (context.mounted) Navigator.of(context).pop();
-                  },
-                  icon: const Icon(Icons.logout_rounded, size: 16),
-                  label: const Text('退出登录'),
-                ),
-              ] else ...[
-                Text(
-                  '输入教师账号后登录，数据仍全部保存在本机',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _accountCtrl,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: '账号',
-                    hintText: '学号或姓名',
-                    prefixIcon: Icon(Icons.person_outline_rounded, size: 18),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _passwordCtrl,
-                  obscureText: _obscure,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: '密码',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18),
-                    suffixIcon: IconButton(
-                      tooltip: _obscure ? '显示密码' : '隐藏密码',
-                      icon: Icon(
-                        _obscure
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        size: 18,
-                      ),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
-                  ),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _error!,
-                    style: TextStyle(fontSize: 11, color: scheme.error),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 44,
-                  child: FilledButton(
-                    onPressed: _submit,
-                    child: const Text('登 录'),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '演示账号 ${AuthProvider.demoAccount} / '
-                      '${AuthProvider.demoPassword}',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton(
-                      onPressed: () => setState(() {
-                        _accountCtrl.text = AuthProvider.demoAccount;
-                        _passwordCtrl.text = AuthProvider.demoPassword;
-                        _error = null;
-                      }),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 28),
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        '一键填入',
-                        style: TextStyle(fontSize: 10.5),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+            ),
+            Divider(
+              height: 1,
+              color: scheme.outlineVariant.withValues(alpha: 0.7),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 22),
+              child: auth.isLoggedIn ? _account(context, auth) : _form(context),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  // —— 已登录：账号信息 + 退出 ——
+  Widget _account(BuildContext context, AuthProvider auth) {
+    final scheme = Theme.of(context).colorScheme;
+
+    Widget line(String label, String value) => Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 40,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(
+              AppInfo.developer,
+              style: const TextStyle(
+                fontSize: 17,
+                height: 1.2,
+                letterSpacing: -0.2,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '成绩管理员',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        line('账号', AppInfo.studentNo),
+        line('班级', AppInfo.className),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 40,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              await context.read<AuthProvider>().signOut();
+              if (context.mounted) Navigator.of(context).pop();
+            },
+            icon: const Icon(Icons.logout_rounded, size: 16),
+            label: const Text('退出登录', style: TextStyle(fontSize: 12)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // —— 未登录：账号密码 ——
+  Widget _form(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '输入教师账号后登录，数据仍全部保存在本机',
+          style: TextStyle(
+            fontSize: 11,
+            height: 1.4,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _accountCtrl,
+          textInputAction: TextInputAction.next,
+          decoration: const InputDecoration(
+            labelText: '账号',
+            hintText: '学号或姓名',
+            prefixIcon: Icon(Icons.person_outline_rounded, size: 18),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _passwordCtrl,
+          obscureText: _obscure,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          decoration: InputDecoration(
+            labelText: '密码',
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18),
+            suffixIcon: IconButton(
+              tooltip: _obscure ? '显示密码' : '隐藏密码',
+              icon: Icon(
+                _obscure
+                    ? Icons.visibility_off_rounded
+                    : Icons.visibility_rounded,
+                size: 18,
+              ),
+              onPressed: () => setState(() => _obscure = !_obscure),
+            ),
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _error!,
+            style: TextStyle(fontSize: 11, color: scheme.error),
+          ),
+        ],
+        const SizedBox(height: 18),
+        SizedBox(
+          height: 44,
+          child: FilledButton(
+            onPressed: _submit,
+            child: const Text(
+              '登 录',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              '演示账号 ${AuthProvider.demoAccount} / ${AuthProvider.demoPassword}',
+              style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(width: 6),
+            TextButton(
+              onPressed: () => setState(() {
+                _accountCtrl.text = AuthProvider.demoAccount;
+                _passwordCtrl.text = AuthProvider.demoPassword;
+                _error = null;
+              }),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 28),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('一键填入', style: TextStyle(fontSize: 10.5)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

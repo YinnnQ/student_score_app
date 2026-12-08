@@ -507,10 +507,10 @@ class _PassingLineCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow.withValues(alpha: 0.55),
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.5),
+                color: scheme.outlineVariant.withValues(alpha: 0.55),
               ),
             ),
             child: Row(
@@ -1411,10 +1411,10 @@ class _DataCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow.withValues(alpha: 0.55),
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.5),
+                color: scheme.outlineVariant.withValues(alpha: 0.55),
               ),
             ),
             child: Column(
@@ -2950,10 +2950,10 @@ class _SheetCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow.withValues(alpha: 0.55),
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
+          color: scheme.outlineVariant.withValues(alpha: 0.55),
         ),
       ),
       child: child,

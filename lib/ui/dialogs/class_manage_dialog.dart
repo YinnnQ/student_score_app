@@ -34,33 +34,35 @@ class ClassManageDialog extends StatelessWidget {
           ? const EdgeInsets.symmetric(horizontal: 16, vertical: 22)
           : const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: scheme.outlineVariant.withValues(alpha: 0.85),
+        ),
       ),
       contentPadding: EdgeInsets.fromLTRB(
-        compact ? 18 : 24,
+        compact ? 18 : 26,
         0,
-        compact ? 18 : 24,
-        compact ? 16 : 22,
+        compact ? 18 : 26,
+        compact ? 16 : 24,
       ),
       titlePadding: EdgeInsets.fromLTRB(
-        compact ? 18 : 24,
-        compact ? 16 : 20,
-        12,
-        compact ? 12 : 16,
+        compact ? 18 : 26,
+        compact ? 16 : 22,
+        14,
+        compact ? 12 : 18,
       ),
       title: Row(
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: scheme.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               Icons.groups_2_rounded,
-              size: 18,
+              size: 20,
               color: scheme.primary,
             ),
           ),
@@ -72,8 +74,8 @@ class ClassManageDialog extends StatelessWidget {
                 const Text(
                   '班级管理',
                   style: TextStyle(
-                    fontSize: 15.5,
-                    letterSpacing: -0.2,
+                    fontSize: 16.5,
+                    letterSpacing: -0.3,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

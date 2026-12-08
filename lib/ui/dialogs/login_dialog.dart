@@ -51,10 +51,14 @@ class _LoginDialogState extends State<_LoginDialog> {
 
     return Dialog(
       backgroundColor: scheme.surface,
-      insetPadding: const EdgeInsets.all(24),
+      insetPadding: const EdgeInsets.all(26),
+      elevation: 24,
+      shadowColor: scheme.shadow.withValues(alpha: 0.20),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: scheme.outlineVariant.withValues(alpha: 0.85),
+        ),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
@@ -64,21 +68,21 @@ class _LoginDialogState extends State<_LoginDialog> {
           children: [
             // —— 头部：图标 + 标题 + 关闭 ——
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 12, 16),
+              padding: const EdgeInsets.fromLTRB(26, 22, 14, 18),
               child: Row(
                 children: [
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       color: scheme.primary.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       auth.isLoggedIn
                           ? Icons.verified_user_outlined
                           : Icons.login_rounded,
-                      size: 18,
+                      size: 20,
                       color: scheme.primary,
                     ),
                   ),
@@ -87,15 +91,15 @@ class _LoginDialogState extends State<_LoginDialog> {
                     child: Text(
                       auth.isLoggedIn ? '当前账号' : '登录',
                       style: const TextStyle(
-                        fontSize: 15.5,
-                        letterSpacing: -0.2,
+                        fontSize: 16.5,
+                        letterSpacing: -0.3,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                   IconButton(
                     tooltip: '关闭',
-                    icon: const Icon(Icons.close_rounded, size: 19),
+                    icon: const Icon(Icons.close_rounded, size: 20),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -106,7 +110,7 @@ class _LoginDialogState extends State<_LoginDialog> {
               color: scheme.outlineVariant.withValues(alpha: 0.7),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 18, 24, 22),
+              padding: const EdgeInsets.fromLTRB(26, 22, 26, 24),
               child: auth.isLoggedIn ? _account(context, auth) : _form(context),
             ),
           ],

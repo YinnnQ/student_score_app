@@ -63,7 +63,7 @@ class SettingsPage extends StatelessWidget {
         value: '${provider.students.length}',
         unit: '名学生',
         caption: '备份 · 导出 · CSV 导入',
-        onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider), icon: Icons.storage_rounded),
+        onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider, embedded: true), icon: Icons.storage_rounded),
       ),
       _SettingTile(
         icon: Icons.palette_outlined,
@@ -82,7 +82,7 @@ class SettingsPage extends StatelessWidget {
         unit: '分',
         caption: '及格 ${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
             '/${provider.analyses.length} 人',
-        onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider), icon: Icons.rule_rounded),
+        onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider, embedded: true), icon: Icons.rule_rounded),
       ),
       _SettingTile(
         icon: Icons.info_outline_rounded,
@@ -91,7 +91,7 @@ class SettingsPage extends StatelessWidget {
         value: 'v${AppInfo.version}',
         unit: '',
         caption: '构建号 ${AppInfo.build} · 本地存储 · 不联网',
-        onTap: () => _openSheet(context, '系统信息与隐私', _AboutCard(provider: provider), icon: Icons.info_outline_rounded),
+        onTap: () => _openSheet(context, '系统信息与隐私', _AboutCard(provider: provider, embedded: true), icon: Icons.info_outline_rounded),
       ),
     ];
 
@@ -367,7 +367,10 @@ class _SettingsHero extends StatelessWidget {
 
 /// 及格线设置。
 class _PassingLineCard extends StatelessWidget {
-  const _PassingLineCard({required this.provider});
+  const _PassingLineCard({required this.provider, this.embedded = false});
+
+  /// 弹窗内使用：不套卡片外壳，直接给内容。
+  final bool embedded;
 
   final StudentProvider provider;
 
@@ -391,6 +394,7 @@ class _PassingLineCard extends StatelessWidget {
       summary:
           '当前 ${line.toStringAsFixed(0)} 分 · 及格 $passAtLine/${provider.analyses.length} 人',
       icon: Icons.rule_rounded,
+      flat: embedded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1112,7 +1116,10 @@ class _MiniThemePreview extends StatelessWidget {
 
 /// 数据管理。
 class _DataCard extends StatelessWidget {
-  const _DataCard({required this.provider});
+  const _DataCard({required this.provider, this.embedded = false});
+
+  /// 弹窗内使用：不套卡片外壳，直接给内容。
+  final bool embedded;
 
   final StudentProvider provider;
 
@@ -1349,6 +1356,7 @@ class _DataCard extends StatelessWidget {
       summary:
           '${provider.students.length} 名学生 · ${provider.courses.length} 门课程',
       icon: Icons.storage_rounded,
+      flat: embedded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1892,7 +1900,10 @@ class _BackupCenterDialog extends StatelessWidget {
 
 /// 关于信息。
 class _AboutCard extends StatelessWidget {
-  const _AboutCard({required this.provider});
+  const _AboutCard({required this.provider, this.embedded = false});
+
+  /// 弹窗内使用：不套卡片外壳，直接给内容。
+  final bool embedded;
 
   final StudentProvider provider;
 
@@ -1905,6 +1916,7 @@ class _AboutCard extends StatelessWidget {
       subtitle: AppInfo.appNameEn,
       summary: 'v${AppInfo.version} · 构建号 ${AppInfo.build}',
       icon: Icons.info_outline_rounded,
+      flat: embedded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2033,6 +2045,7 @@ class _CollapsibleSection extends StatefulWidget {
     required this.child,
     this.subtitle,
     this.initiallyExpanded = true,
+    this.flat = false,
   });
 
   final String title;
@@ -2041,6 +2054,9 @@ class _CollapsibleSection extends StatefulWidget {
   final IconData icon;
   final Widget child;
   final bool initiallyExpanded;
+
+  /// 弹窗内使用：不要卡片外壳和折叠头，直接返回内容。
+  final bool flat;
 
   @override
   State<_CollapsibleSection> createState() => _CollapsibleSectionState();
@@ -2051,6 +2067,7 @@ class _CollapsibleSectionState extends State<_CollapsibleSection> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.flat) return widget.child;
     final scheme = Theme.of(context).colorScheme;
     return AppCard(
       child: Column(

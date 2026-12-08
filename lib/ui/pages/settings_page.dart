@@ -63,7 +63,7 @@ class SettingsPage extends StatelessWidget {
         value: '${provider.students.length}',
         unit: '名学生',
         caption: '备份 · 导出 · CSV 导入',
-        onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider)),
+        onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider), icon: Icons.storage_rounded),
       ),
       _SettingTile(
         icon: Icons.palette_outlined,
@@ -72,7 +72,7 @@ class SettingsPage extends StatelessWidget {
         value: '4',
         unit: '套配色',
         caption: settings.appearanceLabel,
-        onTap: () => _openSheet(context, '外观主题', _ThemeCard(settings: settings)),
+        onTap: () => _openSheet(context, '外观主题', _ThemeCard(settings: settings, embedded: true), icon: Icons.palette_outlined, maxWidth: 820),
       ),
       _SettingTile(
         icon: Icons.rule_rounded,
@@ -82,7 +82,7 @@ class SettingsPage extends StatelessWidget {
         unit: '分',
         caption: '及格 ${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
             '/${provider.analyses.length} 人',
-        onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider)),
+        onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider), icon: Icons.rule_rounded),
       ),
       _SettingTile(
         icon: Icons.info_outline_rounded,
@@ -91,7 +91,7 @@ class SettingsPage extends StatelessWidget {
         value: 'v${AppInfo.version}',
         unit: '',
         caption: '构建号 ${AppInfo.build} · 本地存储 · 不联网',
-        onTap: () => _openSheet(context, '系统信息与隐私', _AboutCard(provider: provider)),
+        onTap: () => _openSheet(context, '系统信息与隐私', _AboutCard(provider: provider), icon: Icons.info_outline_rounded),
       ),
     ];
 
@@ -137,22 +137,42 @@ class SettingsPage extends StatelessWidget {
   Future<void> _openSheet(
     BuildContext context,
     String title,
-    Widget child,
-  ) {
+    Widget child, {
+    IconData? icon,
+    double maxWidth = 640,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
     return showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(24),
+        backgroundColor: scheme.surface,
+        insetPadding: const EdgeInsets.all(28),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+          constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: 700),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 18, 12, 14),
+                child: Row(
                   children: [
+                    if (icon != null) ...[
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(icon, size: 17, color: scheme.primary),
+                      ),
+                      const SizedBox(width: 11),
+                    ],
                     Expanded(
                       child: Text(
                         title,
@@ -164,15 +184,23 @@ class SettingsPage extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: '关闭',
-                      icon: const Icon(Icons.close_rounded, size: 20),
+                      icon: const Icon(Icons.close_rounded, size: 19),
                       onPressed: () => Navigator.of(dialogContext).pop(),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                child,
-              ],
-            ),
+              ),
+              Divider(
+                height: 1,
+                color: scheme.outlineVariant.withValues(alpha: 0.7),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+                  child: child,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -541,19 +569,17 @@ class _PassingLineCard extends StatelessWidget {
 /// 侧边栏、渐变主视觉、卡片和柱状图都会随配色变化，
 /// 用户不必先切换就能直观看出「晴空蓝」与「丁香紫」的整体差异。
 class _ThemeCard extends StatelessWidget {
-  const _ThemeCard({required this.settings});
+  const _ThemeCard({required this.settings, this.embedded = false});
 
   final SettingsProvider settings;
+
+  /// 弹窗内使用：不套可折叠外壳，直接给内容。
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return _CollapsibleSection(
-      title: '外观主题',
-      subtitle: '靛蓝 / 杏桃 / 浅蓝 / 浅紫四套色系，选择后立即生效并保存到本机',
-      summary: settings.appearanceLabel,
-      icon: Icons.palette_outlined,
-      child: Column(
+    final body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LayoutBuilder(
@@ -645,13 +671,21 @@ class _ThemeCard extends StatelessWidget {
             '四套配色都提供完整的浅色与深色版本；切换后侧边栏、图表、成绩单与弹窗会同步换色，'
             '选择会写入本地配置，重启后仍然保持。',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 10.5,
               height: 1.6,
               color: scheme.onSurfaceVariant,
             ),
           ),
         ],
-      ),
+      );
+
+    if (embedded) return body;
+    return _CollapsibleSection(
+      title: '外观主题',
+      subtitle: '靛蓝 / 杏桃 / 浅蓝 / 浅紫四套色系，选择后立即生效并保存到本机',
+      summary: settings.appearanceLabel,
+      icon: Icons.palette_outlined,
+      child: body,
     );
   }
 

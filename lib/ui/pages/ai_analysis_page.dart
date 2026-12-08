@@ -305,15 +305,15 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
     final warningCount =
         provider.riskSummary.high + provider.riskSummary.middle;
     final icon = Container(
-      width: 44,
-      height: 44,
+      width: compact ? 48 : 54,
+      height: compact ? 48 : 54,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: palette.brandGradient,
         ),
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.16)
@@ -329,10 +329,10 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                 ),
               ],
       ),
-      child: const Icon(
+      child: Icon(
         Icons.auto_awesome_rounded,
         color: Colors.white,
-        size: 22,
+        size: compact ? 24 : 27,
       ),
     );
     final texts = Column(
@@ -357,7 +357,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.74)
                       : scheme.primary.withValues(alpha: 0.82),
-                  fontSize: 8.5,
+                  fontSize: 9.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.6,
                 ),
@@ -368,7 +368,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
               child: Text(
                 '3 个分析角度 · 全本地计算',
                 style: TextStyle(
-                  fontSize: 9,
+                  fontSize: 10,
                   color: bodyColor.withValues(alpha: 0.84),
                 ),
                 maxLines: 1,
@@ -381,11 +381,11 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
         Text(
           '让数据自己说话，让每一次干预更有依据',
           style: TextStyle(
-            fontSize: compact ? 15.5 : 17,
+            fontSize: compact ? 17 : 19.5,
             fontWeight: FontWeight.w800,
             color: titleColor,
-            letterSpacing: -0.2,
-            height: 1.3,
+            letterSpacing: -0.35,
+            height: 1.25,
           ),
         ),
         const SizedBox(height: 5),
@@ -393,7 +393,7 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
           '看趋势、找风险、补短板，三个角度帮你看懂班级成绩，'
           '全部数据只在本机完成计算。',
           style: TextStyle(
-            fontSize: compact ? 10 : 10.5,
+            fontSize: compact ? 10.5 : 11.5,
             color: bodyColor,
             height: 1.6,
           ),
@@ -404,8 +404,8 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
     );
     final numbers = Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 12 : 16,
-        vertical: compact ? 8 : 12,
+        horizontal: compact ? 12 : 18,
+        vertical: compact ? 8 : 14,
       ),
       decoration: BoxDecoration(
         color: panelColor,
@@ -466,11 +466,11 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                       '$warningCount',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: 26,
+                        fontSize: 30,
                         height: 1,
                         fontWeight: FontWeight.w800,
                         color: warningColor,
-                        letterSpacing: -0.5,
+                        letterSpacing: -0.6,
                       ),
                     ),
                     Text(
@@ -560,10 +560,10 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(
-              compact ? 15 : 20,
-              compact ? 15 : 17,
-              compact ? 15 : 18,
-              compact ? 15 : 17,
+              compact ? 16 : 24,
+              compact ? 16 : 24,
+              compact ? 16 : 22,
+              compact ? 16 : 24,
             ),
             child: compact
                 ? Column(

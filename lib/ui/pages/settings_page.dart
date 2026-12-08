@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_theme.dart';
+import '../widgets/hero_decor.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/student_provider.dart';
@@ -2543,22 +2544,6 @@ class _ProfileHero extends StatelessWidget {
       ),
     );
 
-    // —— 背景装饰：与首页 hero 同一套四层图形 ——
-    Widget ring(double size, Color color, double strokeWidth) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: strokeWidth),
-      ),
-    );
-
-    Widget glow(double size, Color color) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-    );
-
     final content = compact
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2609,50 +2594,7 @@ class _ProfileHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
-            // 右上：细描边大圆
-            Positioned(
-              right: 320,
-              top: -210,
-              child: ring(
-                420,
-                palette.isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : scheme.primary.withValues(alpha: 0.18),
-                1.3,
-              ),
-            ),
-            // 右上：实心柔光
-            Positioned(
-              right: 40,
-              top: -110,
-              child: glow(
-                260,
-                palette.isDark
-                    ? Colors.white.withValues(alpha: 0.04)
-                    : scheme.primary.withValues(alpha: 0.08),
-              ),
-            ),
-            // 左下：品牌光晕
-            Positioned(
-              left: 300,
-              bottom: -230,
-              child: glow(
-                360,
-                palette.heroGlow.withValues(alpha: 0.13),
-              ),
-            ),
-            // 右下：细描边圆
-            Positioned(
-              right: -70,
-              bottom: -150,
-              child: ring(
-                280,
-                palette.isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : scheme.secondary.withValues(alpha: 0.14),
-                1,
-              ),
-            ),
+            const Positioned.fill(child: HeroDecor()),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 compact ? 20 : 26,

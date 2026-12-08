@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_theme.dart';
+import '../widgets/hero_decor.dart';
 import '../../core/plain_language.dart';
 import '../../models/analysis.dart';
 import '../../providers/student_provider.dart';
@@ -740,68 +741,7 @@ class _HeroBanner extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             child: Stack(
               children: [
-                Positioned(
-                  right: -100,
-                  top: -150,
-                  child: Container(
-                    width: 360,
-                    height: 360,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.075)
-                            : scheme.primary.withValues(alpha: 0.14),
-                        width: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: -30,
-                  top: -70,
-                  child: Container(
-                    width: 230,
-                    height: 230,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.035)
-                          : scheme.primary.withValues(alpha: 0.075),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: -90,
-                  bottom: -170,
-                  child: Container(
-                    width: 330,
-                    height: 330,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: palette.heroGlow.withValues(
-                        alpha: isDark ? 0.10 : 0.10,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 80,
-                  bottom: -130,
-                  child: Container(
-                    width: 260,
-                    height: 260,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.05)
-                            : scheme.secondary.withValues(alpha: 0.10),
-                        width: 1,
-                      ),
-                    ),
-                  ),
-                ),
+                const Positioned.fill(child: HeroDecor()),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
                     compact ? 19 : 28,

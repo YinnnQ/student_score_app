@@ -182,6 +182,8 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
       canPop: !_saving,
       wideWidth: dialogWidth,
       wideHeight: dialogHeight,
+      // 高度贴合实际内容：空表单更矮，填满或报错时自动变高，始终不滚动
+      fitContent: true,
       header: _buildHeader(context),
       body: Form(
         key: _formKey,

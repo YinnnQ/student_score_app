@@ -88,6 +88,7 @@ class AppDialogFrame extends StatelessWidget {
     this.wideHeight = 700,
     this.bodyPadding,
     this.canPop = true,
+    this.fitContent = false,
   });
 
   /// 顶部标题栏（由各弹窗自行绘制）。
@@ -111,6 +112,10 @@ class AppDialogFrame extends StatelessWidget {
   /// 是否允许返回键关闭（保存 / 导入进行中应传 false）。
   final bool canPop;
 
+  /// 高度是否贴合内容：内容不足时对话框自动缩短，不留下大片空白；
+  /// 内容超出时仍以 [wideHeight] 为上限并在内部滚动。
+  final bool fitContent;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -120,6 +125,7 @@ class AppDialogFrame extends StatelessWidget {
     final horizontal = compact ? 16.0 : 24.0;
 
     final content = Column(
+      mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
       children: [
         Container(
           height: 3,
@@ -142,6 +148,18 @@ class AppDialogFrame extends StatelessWidget {
           child: header,
         ),
         Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.6)),
+        if (fitContent)
+          Flexible(
+            child: SingleChildScrollView(
+              padding:
+                  bodyPadding ??
+                  EdgeInsets.fromLTRB(horizontal, 16, horizontal, 18),
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
+              child: body,
+            ),
+          )
+        else
         Expanded(
           child: SingleChildScrollView(
             padding:
@@ -192,8 +210,17 @@ class AppDialogFrame extends StatelessWidget {
         ),
         child: SizedBox(
           width: math.min(wideWidth, maxWidth),
-          height: math.min(wideHeight, maxHeight),
-          child: content,
+          child: fitContent
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: math.min(wideHeight, maxHeight),
+                  ),
+                  child: content,
+                )
+              : SizedBox(
+                  height: math.min(wideHeight, maxHeight),
+                  child: content,
+                ),
         ),
       );
     }

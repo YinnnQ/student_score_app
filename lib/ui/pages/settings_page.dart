@@ -2365,8 +2365,9 @@ class _ProfileHero extends StatelessWidget {
                 Text(
                   AppInfo.developer,
                   style: TextStyle(
-                    fontSize: 22,
-                    height: 1.2,
+                    fontSize: 21,
+                    height: 1.15,
+                    letterSpacing: -0.2,
                     fontWeight: FontWeight.w800,
                     color: palette.sidebarTitle,
                   ),
@@ -2374,11 +2375,11 @@ class _ProfileHero extends StatelessWidget {
                 const SizedBox(width: 7),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 3,
+                    horizontal: 8,
+                    vertical: 2.5,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.78),
+                    color: Colors.white.withValues(alpha: 0.85),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -2392,18 +2393,22 @@ class _ProfileHero extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 6),
             Text(
-              '成绩维护员 · ${AppInfo.className} · ${AppInfo.college}',
+              '成绩维护员 · ${AppInfo.className}',
               style: TextStyle(
                 fontSize: 12.5,
+                height: 1.35,
                 color: palette.navInactiveLabel,
               ),
             ),
-            const SizedBox(height: 3),
             Text(
-              '账号 ${AppInfo.studentNo} · 单机离线',
-              style: TextStyle(fontSize: 11.5, color: palette.sidebarMuted),
+              '${AppInfo.college} · 账号 ${AppInfo.studentNo}',
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.45,
+                color: palette.sidebarMuted,
+              ),
             ),
           ],
         ),
@@ -2419,40 +2424,55 @@ class _ProfileHero extends StatelessWidget {
           value,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontSize: 30,
-            height: 1.1,
+            fontSize: 27,
+            height: 1.05,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
+            letterSpacing: -0.3,
             color: palette.sidebarTitle,
           ),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 4),
         Text(
           label,
-          style: TextStyle(fontSize: 11.5, color: palette.sidebarMuted),
+          style: TextStyle(
+            fontSize: 11,
+            height: 1.2,
+            letterSpacing: 0.2,
+            color: palette.sidebarMuted,
+          ),
         ),
       ],
     );
 
     Widget divider() => Container(
       width: 1,
-      height: 36,
-      color: palette.sidebarTitle.withValues(alpha: 0.10),
+      height: 34,
+      color: palette.sidebarTitle.withValues(alpha: 0.09),
     );
 
-    final metrics = Row(
+    final metricsStrip = Container(
+      padding: const EdgeInsets.fromLTRB(26, 14, 26, 14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: palette.isDark ? 0.10 : 0.55),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: palette.isDark ? 0.14 : 0.85),
+        ),
+      ),
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         metric('${provider.students.length}', '名学生'),
-        const SizedBox(width: 34),
+        const SizedBox(width: 26),
         divider(),
-        const SizedBox(width: 34),
+        const SizedBox(width: 26),
         metric('${provider.courses.length}', '门课程'),
-        const SizedBox(width: 34),
+        const SizedBox(width: 26),
         divider(),
-        const SizedBox(width: 34),
+        const SizedBox(width: 26),
         metric('${provider.exams.length}', '场考试'),
       ],
+      ),
     );
 
     // —— 右：当前策略 + 账号操作 ——
@@ -2550,7 +2570,7 @@ class _ProfileHero extends StatelessWidget {
             children: [
               identity,
               const SizedBox(height: 16),
-              metrics,
+              metricsStrip,
               const SizedBox(height: 16),
               panel,
             ],
@@ -2560,7 +2580,7 @@ class _ProfileHero extends StatelessWidget {
               identity,
               const SizedBox(width: 26),
               Expanded(
-                child: Align(alignment: Alignment.center, child: metrics),
+                child: Align(alignment: Alignment.center, child: metricsStrip),
               ),
               panel,
             ],

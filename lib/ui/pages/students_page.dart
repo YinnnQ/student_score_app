@@ -56,6 +56,9 @@ class StudentsPage extends StatefulWidget {
   State<StudentsPage> createState() => StudentsPageState();
 }
 
+/// 工具栏四个按钮的统一宽度：同高同宽，视觉上像一排等宽键。
+const double _toolbarButtonWidth = 128.0;
+
 class StudentsPageState extends State<StudentsPage> {
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
@@ -421,7 +424,9 @@ class StudentsPageState extends State<StudentsPage> {
                   ),
                   const SizedBox(width: 8),
                   if (showLabels)
-                    FilledButton.icon(
+                    SizedBox(
+                      width: _toolbarButtonWidth,
+                      child: FilledButton.icon(
                       onPressed: () => showStudentForm(context),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 42),
@@ -436,8 +441,9 @@ class StudentsPageState extends State<StudentsPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      icon: const Icon(Icons.add_rounded, size: 17),
-                      label: const Text('新增学生'),
+                        icon: const Icon(Icons.add_rounded, size: 17),
+                        label: const Text('新增学生'),
+                      ),
                     )
                   else
                     Tooltip(
@@ -516,6 +522,7 @@ class StudentsPageState extends State<StudentsPage> {
       child: showLabel
           ? Container(
               height: 42,
+              width: _toolbarButtonWidth,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
@@ -525,6 +532,7 @@ class StudentsPageState extends State<StudentsPage> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.upload_file_rounded,
@@ -609,6 +617,7 @@ class StudentsPageState extends State<StudentsPage> {
       child: showLabel
           ? Container(
               height: 42,
+              width: _toolbarButtonWidth,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
@@ -618,6 +627,7 @@ class StudentsPageState extends State<StudentsPage> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.file_download_rounded,

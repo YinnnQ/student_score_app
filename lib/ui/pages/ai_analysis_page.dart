@@ -808,7 +808,7 @@ class _TrendTab extends StatelessWidget {
                 for (final item in classHistory)
                   ChartPoint(label: item.exam.name, value: item.average),
               ],
-              height: 188,
+              height: 240,
               prediction: ChartPrediction(
                 value: classTrend.predicted,
                 low: predictionBand?.low,
@@ -817,7 +817,7 @@ class _TrendTab extends StatelessWidget {
             )
           else
             const SizedBox(
-              height: 188,
+              height: 240,
               child: EmptyState(
                 icon: Icons.timeline_rounded,
                 title: '数据不足，至少两次考试才能预测',

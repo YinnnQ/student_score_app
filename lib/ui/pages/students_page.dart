@@ -332,7 +332,7 @@ class StudentsPageState extends State<StudentsPage> {
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(Icons.file_download_outlined, size: 19),
-                        title: Text('导出成绩单', style: TextStyle(fontSize: 12.5)),
+                        title: Text('导出成绩', style: TextStyle(fontSize: 12.5)),
                       ),
                     ),
                   ],
@@ -410,22 +410,8 @@ class StudentsPageState extends State<StudentsPage> {
                     iconOnly: !showLabels,
                   ),
                   const SizedBox(width: 8),
-                  // 录入组：先把数据带进来
-                  _toolbarAction(
-                    context,
-                    icon: Icons.upload_file_rounded,
-                    label: '导入成绩单',
-                    showLabel: showLabels,
-                    onPressed: () => showCsvImportDialog(context),
-                  ),
-                  const SizedBox(width: 8),
-                  _toolbarAction(
-                    context,
-                    icon: Icons.grid_on_rounded,
-                    label: '批量录入',
-                    showLabel: showLabels,
-                    onPressed: () => showScoreGridDialog(context),
-                  ),
+                  // 导入成绩：批量录入（手敲）、Excel 导入、CSV 导入都收在这里
+                  _importMenu(context, showLabel: showLabels),
                   // 组间分隔：录入 / 输出
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -485,6 +471,113 @@ class StudentsPageState extends State<StudentsPage> {
     );
   }
 
+  /// 导入成绩菜单：批量录入（键盘逐格录）与按格式区分的 Excel / CSV 导入。
+  Widget _importMenu(BuildContext context, {required bool showLabel}) {
+    final scheme = Theme.of(context).colorScheme;
+    return PopupMenuButton<String>(
+      tooltip: '导入成绩',
+      position: PopupMenuPosition.under,
+      onSelected: (value) {
+        switch (value) {
+          case 'grid':
+            showScoreGridDialog(context);
+          case 'xlsx':
+            showCsvImportDialog(context, filter: ImportFileFilter.xlsx);
+          case 'csv':
+            showCsvImportDialog(context, filter: ImportFileFilter.csv);
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: 'grid',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.grid_on_rounded, size: 18),
+            title: Text('批量录入', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text(
+              '在表格里逐格敲分数，不需要文件',
+              style: TextStyle(fontSize: 11),
+            ),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'xlsx',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.table_view_rounded, size: 18),
+            title: Text('Excel 导入（.xlsx）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('自动跳过标题行，按课程名对齐列', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'csv',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.description_outlined, size: 18),
+            title: Text('CSV 导入（.csv）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('通用文本格式，列顺序与导出一致', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+      ],
+      child: showLabel
+          ? Container(
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.7),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.upload_file_rounded,
+                    size: 17,
+                    color: scheme.onSurface,
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    '导入成绩',
+                    style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFallback,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: scheme.onSurface,
+                  ),
+                ],
+              ),
+            )
+          : Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.72),
+                ),
+              ),
+              child: Icon(
+                Icons.upload_file_rounded,
+                size: 17,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+    );
+  }
+
   /// 导出菜单：Excel（默认，列宽合适不会被截断）与 CSV 两种格式。
   Widget _exportMenu(
     BuildContext context, {
@@ -494,7 +587,7 @@ class StudentsPageState extends State<StudentsPage> {
   }) {
     final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<String>(
-      tooltip: '导出成绩单',
+      tooltip: '导出成绩',
       position: PopupMenuPosition.under,
       onSelected: (value) {
         if (value == 'xlsx') onExcel();
@@ -542,7 +635,7 @@ class StudentsPageState extends State<StudentsPage> {
                   ),
                   const SizedBox(width: 7),
                   Text(
-                    '导出成绩单',
+                    '导出成绩',
                     style: TextStyle(
                       fontFamily: AppTheme.fontFamily,
                       fontFamilyFallback: AppTheme.fontFallback,

@@ -1544,7 +1544,7 @@ class _DataCard extends StatelessWidget {
           _action(
             context,
             Icons.table_view_rounded,
-            '导出成绩单（Excel）',
+            '导出成绩（Excel）',
             '列宽已适配、表头冻结、学号按文本保存，打开即完整显示',
             scheme.primary,
             () => _export(context, excel: true),
@@ -1552,7 +1552,7 @@ class _DataCard extends StatelessWidget {
           _action(
             context,
             Icons.file_download_outlined,
-            '导出成绩单（CSV）',
+            '导出成绩（CSV）',
             '通用文本格式；Excel 打开后若列宽不足需手动拉宽',
             scheme.primary,
             () => _export(context, excel: false),
@@ -1560,7 +1560,7 @@ class _DataCard extends StatelessWidget {
           _action(
             context,
             Icons.upload_file_rounded,
-            '导入成绩单（CSV / Excel）',
+            '导入成绩（CSV / Excel）',
             '支持 .csv 与 .xlsx，可选择文件或读取导出目录中的成绩单',
             scheme.primary,
             () => _importCsv(context),

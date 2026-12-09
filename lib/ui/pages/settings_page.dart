@@ -1275,11 +1275,18 @@ class _DataCard extends StatelessWidget {
 
   final StudentProvider provider;
 
-  Future<void> _export(BuildContext context) async {
+  Future<void> _export(BuildContext context, {bool excel = true}) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final path = await provider.exportCsv();
-      _showFilePath(messenger, path, title: '成绩单已导出', shareText: '学生成绩单 CSV');
+      final path = excel
+          ? await provider.exportXlsx()
+          : await provider.exportCsv();
+      _showFilePath(
+        messenger,
+        path,
+        title: '成绩单已导出',
+        shareText: excel ? '学生成绩单 Excel' : '学生成绩单 CSV',
+      );
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('导出失败：$e')));
     }
@@ -1536,17 +1543,25 @@ class _DataCard extends StatelessWidget {
           const SizedBox(height: 12),
           _action(
             context,
+            Icons.table_view_rounded,
+            '导出成绩单（Excel）',
+            '列宽已适配、表头冻结、学号按文本保存，打开即完整显示',
+            scheme.primary,
+            () => _export(context, excel: true),
+          ),
+          _action(
+            context,
             Icons.file_download_outlined,
             '导出成绩单（CSV）',
-            '含排名、各科成绩、等级与预警信息',
+            '通用文本格式；Excel 打开后若列宽不足需手动拉宽',
             scheme.primary,
-            () => _export(context),
+            () => _export(context, excel: false),
           ),
           _action(
             context,
             Icons.upload_file_rounded,
-            '从 CSV 导入成绩',
-            '可从设备选择 CSV，或读取导出目录中的成绩单',
+            '导入成绩（CSV / Excel）',
+            '支持 .csv 与 .xlsx，可选择文件或读取导出目录中的成绩单',
             scheme.primary,
             () => _importCsv(context),
           ),

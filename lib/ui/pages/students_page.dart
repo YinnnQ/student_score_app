@@ -10,6 +10,7 @@ import '../../providers/student_provider.dart';
 import '../../services/file_exchange_service.dart';
 import '../../services/report_export_service.dart';
 import '../dialogs/confirm_dialog.dart';
+import '../dialogs/csv_import_dialog.dart';
 import '../dialogs/score_detail_dialog.dart';
 import '../dialogs/score_grid_dialog.dart';
 import '../dialogs/student_form_dialog.dart';
@@ -418,6 +419,14 @@ class StudentsPageState extends State<StudentsPage> {
                   const SizedBox(width: 8),
                   _toolbarAction(
                     context,
+                    icon: Icons.upload_file_rounded,
+                    label: '导入成绩',
+                    showLabel: showLabels,
+                    onPressed: () => showCsvImportDialog(context),
+                  ),
+                  const SizedBox(width: 8),
+                  _toolbarAction(
+                    context,
                     icon: Icons.grid_on_rounded,
                     label: '批量录入',
                     showLabel: showLabels,
@@ -499,7 +508,7 @@ class StudentsPageState extends State<StudentsPage> {
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.description_outlined, size: 18),
             title: Text('导出为 CSV（.csv）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('通用文本格式，Excel 可直接打开', style: TextStyle(fontSize: 11)),
+            subtitle: Text('通用文本格式；Excel 打开后需手动调整列宽', style: TextStyle(fontSize: 11)),
           ),
         ),
       ],

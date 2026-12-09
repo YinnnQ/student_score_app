@@ -1423,7 +1423,7 @@ class _RiskTab extends StatelessWidget {
             ],
             Text(
               '基于 ${risky.length} 名预警学生 · 得分越高越需要关注',
-              style: TextStyle(fontSize: 8.5, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant),
             ),
           ],
         ],
@@ -1495,8 +1495,8 @@ class _RiskTab extends StatelessWidget {
               ];
               final chart = DonutChart(
                 segments: segments,
-                size: 128,
-                strokeWidth: 17,
+                size: 142,
+                strokeWidth: 18,
                 centerValue: '$total',
                 centerTitle: '学生总数',
                 segmentGap: 2.5,
@@ -1520,13 +1520,13 @@ class _RiskTab extends StatelessWidget {
                           const SizedBox(width: 7),
                           Text(
                             '${segment.label}风险',
-                            style: const TextStyle(fontSize: 10),
+                            style: const TextStyle(fontSize: 11.5),
                           ),
                           const Spacer(),
                           Text(
                             '${segment.value} 人',
                             style: const TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -1539,7 +1539,7 @@ class _RiskTab extends StatelessWidget {
                                   : '${(segment.value / total * 100).round()}%',
                               textAlign: TextAlign.right,
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: 10.5,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -1560,8 +1560,8 @@ class _RiskTab extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   chart,
-                  const SizedBox(width: 20),
-                  SizedBox(width: 176, child: legend),
+                  const SizedBox(width: 26),
+                  SizedBox(width: 194, child: legend),
                 ],
               );
             },
@@ -1667,27 +1667,31 @@ class _RiskTab extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 64,
+          width: 70,
           child: Text(
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
           ),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: ProgressBar(value: (value / 100).clamp(0.0, 1.0), height: 6, color: color),
-        ),
         const SizedBox(width: 10),
+        Expanded(
+          child: ProgressBar(
+            value: (value / 100).clamp(0.0, 1.0),
+            height: 7,
+            color: color,
+          ),
+        ),
+        const SizedBox(width: 12),
         SizedBox(
-          width: 24,
+          width: 28,
           child: Text(
             value.toStringAsFixed(0),
             textAlign: TextAlign.right,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: 12.5,
+              fontSize: 13.5,
               fontWeight: FontWeight.w800,
               color: color,
             ),

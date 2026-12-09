@@ -757,12 +757,12 @@ class _TrendTab extends StatelessWidget {
           if (hasTrendData) ...[
             const SizedBox(height: 18),
             Container(
-              // 窄屏四边等距 16；宽屏左右 44 让两侧数值向中间收
+              // 窄屏四边等距 16；宽屏恢复左右 44 / 上下 18（与上一版一致）
               padding: EdgeInsets.fromLTRB(
                 compact ? 16 : 44,
-                16,
+                compact ? 16 : 18,
                 compact ? 16 : 44,
-                16,
+                compact ? 16 : 18,
               ),
               decoration: BoxDecoration(
                 gradient: LinearGradient(

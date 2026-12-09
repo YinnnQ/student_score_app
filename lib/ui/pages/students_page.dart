@@ -581,12 +581,6 @@ class StudentsPageState extends State<StudentsPage> {
     );
   }
 
-  /// 导入卡使用蓝色，与排序/新增的靛蓝、导出的绿色区分开。
-  Color _importAccent(BuildContext context) {
-    final accents = context.palette.navAccents;
-    return accents.length > 4 ? accents[4] : Theme.of(context).colorScheme.primary;
-  }
-
   Widget _importCard(BuildContext context, ColorScheme scheme) {
     return PopupMenuButton<String>(
       tooltip: '导入成绩',
@@ -640,7 +634,7 @@ class StudentsPageState extends State<StudentsPage> {
         context: context,
         icon: Icons.upload_file_rounded,
         label: '导入成绩',
-        color: _importAccent(context),
+        color: scheme.primary,
         chevron: true,
       ),
     );
@@ -685,7 +679,7 @@ class StudentsPageState extends State<StudentsPage> {
         context: context,
         icon: Icons.file_download_rounded,
         label: '导出成绩',
-        color: palette.success,
+        color: scheme.primary,
         chevron: true,
       ),
     );

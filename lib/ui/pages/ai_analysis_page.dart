@@ -662,7 +662,7 @@ class _TrendTab extends StatelessWidget {
           Text(
             classTrend.predicted.toStringAsFixed(1),
             style: TextStyle(
-              fontSize: compact ? 30 : 40,
+              fontSize: compact ? 26 : 40,
               height: 1.0,
               fontWeight: FontWeight.w800,
               color: scheme.primary,
@@ -672,7 +672,7 @@ class _TrendTab extends StatelessWidget {
           Text(
             '分',
             style: TextStyle(
-              fontSize: compact ? 12 : 14,
+              fontSize: compact ? 10.5 : 14,
               fontWeight: FontWeight.w600,
               color: scheme.onSurface.withValues(alpha: 0.72),
             ),
@@ -694,8 +694,8 @@ class _TrendTab extends StatelessWidget {
       '趋势',
       Container(
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? 9 : 12,
-          vertical: compact ? 4 : 6,
+          horizontal: compact ? 7 : 12,
+          vertical: compact ? 3 : 6,
         ),
         decoration: BoxDecoration(
           color: trendColor.withValues(alpha: 0.13),
@@ -704,12 +704,12 @@ class _TrendTab extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(trendIcon, size: compact ? 13 : 15, color: trendColor),
-            SizedBox(width: compact ? 4 : 5),
+            Icon(trendIcon, size: compact ? 12 : 15, color: trendColor),
+            SizedBox(width: compact ? 3 : 5),
             Text(
               classTrend.label,
               style: TextStyle(
-                fontSize: compact ? 11.5 : 13,
+                fontSize: compact ? 10.5 : 13,
                 height: 1.1,
                 fontWeight: FontWeight.w700,
                 color: trendColor,
@@ -727,14 +727,14 @@ class _TrendTab extends StatelessWidget {
         children: [
           Icon(
             Icons.verified_rounded,
-            size: compact ? 17 : 21,
+            size: compact ? 15 : 21,
             color: confidenceColor,
           ),
-          SizedBox(width: compact ? 5 : 7),
+          SizedBox(width: compact ? 4 : 7),
           Text(
             trendConfidenceLabel(classTrend.r2),
             style: TextStyle(
-              fontSize: compact ? 18 : 22,
+              fontSize: compact ? 15 : 22,
               fontWeight: FontWeight.w800,
               color: confidenceColor,
             ),
@@ -776,18 +776,15 @@ class _TrendTab extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 窄屏两行：上行「预测 / 可信度」，下行「趋势」，
-                        // 避免三栏在一行里挤成一团
+                        // 窄屏一行三栏：预测 / 趋势 / 可信度，字号已按 411dp 收小
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Expanded(child: predictedBlock),
-                            const SizedBox(width: 12),
+                            Expanded(flex: 5, child: predictedBlock),
+                            Expanded(flex: 5, child: trendBlock),
                             confidenceBlock,
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        trendBlock,
                       ],
                     );
                   }
@@ -946,7 +943,7 @@ class _TrendTab extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: MediaQuery.sizeOf(context).width < 620 ? 11.5 : 12.5,
+            fontSize: MediaQuery.sizeOf(context).width < 620 ? 10.5 : 12.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
             color: scheme.onSurface,

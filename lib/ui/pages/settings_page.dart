@@ -2696,7 +2696,8 @@ class _ProfileHero extends StatelessWidget {
     );
 
     final panel = Container(
-      width: 250,
+      // 窄屏铺满整张卡，避免右侧留出一条空白
+      width: compact ? double.infinity : 250,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
         // 与首页「本次考试概览」面板同材质：半透明白 + 白描边

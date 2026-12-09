@@ -432,7 +432,7 @@ class StudentsPageState extends State<StudentsPage> {
                           fontFamily: AppTheme.fontFamily,
                           fontFamilyFallback: AppTheme.fontFallback,
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

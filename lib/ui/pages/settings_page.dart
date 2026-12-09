@@ -142,12 +142,15 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: 20),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  const gap = 14.0;
+                  final compact =
+                      MediaQuery.sizeOf(context).width < 620;
+                  final gap = compact ? 10.0 : 14.0;
                   final columns = gridColumns(
                     constraints.maxWidth,
-                    minTileWidth: 300,
+                    // 手机上一列太宽、卡片显得又高又空，改为两列瓦片
+                    minTileWidth: compact ? 150 : 300,
                     spacing: gap,
-                    maxColumns: 3,
+                    maxColumns: compact ? 2 : 3,
                   );
                   final itemWidth =
                       (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -2448,7 +2451,7 @@ class _ProfileCard extends StatelessWidget {
             Text(
               '单机离线 · 无需登录',
               style: TextStyle(
-                fontSize: 10.5,
+                fontSize: compact ? 9.5 : 10.5,
                 color: palette.sidebarMuted,
               ),
             ),
@@ -2959,6 +2962,7 @@ class _SettingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final compact = MediaQuery.sizeOf(context).width < 620;
 
     return AppCard(
       padding: EdgeInsets.zero,
@@ -2973,7 +2977,12 @@ class _SettingTile extends StatelessWidget {
       borderSide: BorderSide(color: accent.withValues(alpha: 0.15)),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 12 : 16,
+          compact ? 12 : 18,
+          compact ? 12 : 16,
+          compact ? 12 : 18,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -2981,25 +2990,25 @@ class _SettingTile extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: compact ? 28 : 34,
+                  height: compact ? 28 : 34,
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.13),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(compact ? 8 : 10),
                     border: Border.all(
                       color: accent.withValues(alpha: 0.10),
                     ),
                   ),
-                  child: Icon(icon, size: 18, color: accent),
+                  child: Icon(icon, size: compact ? 15 : 18, color: accent),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: compact ? 7 : 10),
                 Expanded(
                   child: Text(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: compact ? 11.5 : 12.5,
                       fontWeight: FontWeight.w700,
                       color: palette.sidebarTitle,
                     ),
@@ -3012,7 +3021,7 @@ class _SettingTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: compact ? 9 : 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
@@ -3024,7 +3033,7 @@ class _SettingTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: 26,
+                      fontSize: compact ? 20 : 26,
                       height: 1.05,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.6,
@@ -3037,7 +3046,7 @@ class _SettingTile extends StatelessWidget {
                   Text(
                     unit,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: compact ? 10 : 11.5,
                       fontWeight: FontWeight.w600,
                       color: accent.withValues(alpha: 0.85),
                     ),
@@ -3045,7 +3054,7 @@ class _SettingTile extends StatelessWidget {
                 ],
               ],
             ),
-            const SizedBox(height: 7),
+            SizedBox(height: compact ? 4 : 7),
             Text(
               caption,
               maxLines: 1,
@@ -3055,7 +3064,7 @@ class _SettingTile extends StatelessWidget {
                 color: palette.sidebarMuted,
               ),
             ),
-            const SizedBox(height: 15),
+            SizedBox(height: compact ? 9 : 15),
             Container(
               height: 3,
               decoration: BoxDecoration(

@@ -560,8 +560,8 @@ class StudentsPageState extends State<StudentsPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.swap_vert_rounded,
-              size: 18,
+              Icons.sort_rounded,
+              size: 17,
               color: scheme.onSurfaceVariant,
             ),
             if (!iconOnly) ...[

@@ -646,9 +646,11 @@ class RiskChip extends StatelessWidget {
     final color = context.palette.riskColor(level);
     final label = AppTheme.riskLabel(level);
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 10,
-        vertical: compact ? 4 : 5,
+      padding: EdgeInsets.fromLTRB(
+        compact ? 8 : 10,
+        compact ? 3.5 : 4,
+        compact ? 8 : 10,
+        compact ? 5.5 : 6,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
@@ -669,6 +671,7 @@ class RiskChip extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: compact ? 10 : 10.5,
+              height: 1.0,
               fontWeight: FontWeight.w700,
               color: color,
             ),
@@ -697,7 +700,8 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      // 汉字在行盒内偏下，上下留白按 4.5 / 6.5 补偿，视觉上才居中
+      padding: const EdgeInsets.fromLTRB(9, 4.5, 9, 6.5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: filled ? 0.14 : 0.075),
         borderRadius: BorderRadius.circular(8),
@@ -715,6 +719,7 @@ class Pill extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: 10.5,
+              height: 1.0,
               fontWeight: FontWeight.w700,
               color: color,
               letterSpacing: 0.1,

@@ -386,7 +386,8 @@ class _SettingsHero extends StatelessWidget {
   ) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      // 上下补偿汉字行盒偏差
+      padding: const EdgeInsets.fromLTRB(10, 5, 10, 7),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color?.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(9),
@@ -401,6 +402,7 @@ class _SettingsHero extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 10,
+              height: 1.0,
               fontWeight: FontWeight.w700,
               color: scheme.onSurface.withValues(alpha: 0.88),
             ),

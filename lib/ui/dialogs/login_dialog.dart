@@ -160,7 +160,8 @@ class _LoginDialogState extends State<_LoginDialog> {
             ),
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+              // 上下按字形补偿，视觉居中
+              padding: const EdgeInsets.fromLTRB(9, 2, 9, 4),
               decoration: BoxDecoration(
                 color: scheme.primary.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(999),
@@ -169,6 +170,7 @@ class _LoginDialogState extends State<_LoginDialog> {
                 '成绩管理员',
                 style: TextStyle(
                   fontSize: 10.5,
+                  height: 1.0,
                   fontWeight: FontWeight.w700,
                   color: scheme.primary,
                 ),

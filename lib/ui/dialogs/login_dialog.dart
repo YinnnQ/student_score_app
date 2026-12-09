@@ -160,8 +160,9 @@ class _LoginDialogState extends State<_LoginDialog> {
             ),
             const SizedBox(width: 8),
             Container(
-              // 上下按字形补偿，视觉居中
-              padding: const EdgeInsets.fromLTRB(9, 2, 9, 4),
+              // 保持上一版的总尺寸（21 × 69.5dp），仅把文字调到垂直居中：
+              // 上下合计 10.5 = 4.0 + 6.5，左右仍为 8
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 6.5),
               decoration: BoxDecoration(
                 color: scheme.primary.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(999),

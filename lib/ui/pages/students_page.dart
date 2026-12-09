@@ -473,11 +473,78 @@ class StudentsPageState extends State<StudentsPage> {
   }
 
   /// 导入成绩菜单：批量录入（键盘逐格录）与按格式区分的 Excel / CSV 导入。
+  /// 菜单项的统一外观：定宽 312，图标 17 与标题顶部对齐，
+  /// 标题 12.5/w700、副标题 10.5 单行省略。三个下拉菜单共用，避免各自长得不一样。
+  Widget _menuRow(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String subtitle, {
+    bool selected = false,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 312,
+      padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: Icon(
+              icon,
+              size: 17,
+              color: selected ? scheme.primary : scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFallback,
+                    fontSize: 12.5,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? scheme.primary : scheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFallback,
+                    fontSize: 10.5,
+                    height: 1.3,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _importMenu(BuildContext context, {required bool showLabel}) {
     final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<String>(
+      key: const ValueKey('import-menu-button'),
       tooltip: '导入成绩',
       position: PopupMenuPosition.under,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (value) {
         switch (value) {
           case 'grid':
@@ -488,38 +555,36 @@ class StudentsPageState extends State<StudentsPage> {
             showCsvImportDialog(context, filter: ImportFileFilter.csv);
         }
       },
-      itemBuilder: (context) => const [
+      constraints: const BoxConstraints(minWidth: 312, maxWidth: 312),
+      itemBuilder: (context) => [
         PopupMenuItem(
           value: 'grid',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.grid_on_rounded, size: 18),
-            title: Text('批量录入', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text(
-              '在表格里逐格敲分数，不需要文件',
-              style: TextStyle(fontSize: 11),
-            ),
+          padding: EdgeInsets.zero,
+          child: _menuRow(
+            context,
+            Icons.grid_on_rounded,
+            '批量录入',
+            '在表格里逐格敲分数，不需要文件',
           ),
         ),
         PopupMenuItem(
           value: 'xlsx',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.table_view_rounded, size: 18),
-            title: Text('Excel 导入（.xlsx）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('自动跳过标题行，按课程名对齐列', style: TextStyle(fontSize: 11)),
+          padding: EdgeInsets.zero,
+          child: _menuRow(
+            context,
+            Icons.table_view_rounded,
+            'Excel 导入（.xlsx）',
+            '自动跳过标题行，按课程名对齐列',
           ),
         ),
         PopupMenuItem(
           value: 'csv',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.description_outlined, size: 18),
-            title: Text('CSV 导入（.csv）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('通用文本格式，列顺序与导出一致', style: TextStyle(fontSize: 11)),
+          padding: EdgeInsets.zero,
+          child: _menuRow(
+            context,
+            Icons.description_outlined,
+            'CSV 导入（.csv）',
+            '通用文本格式，列顺序与导出一致',
           ),
         ),
       ],
@@ -551,31 +616,35 @@ class StudentsPageState extends State<StudentsPage> {
   }) {
     final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<String>(
+      key: const ValueKey('export-menu-button'),
       tooltip: '导出成绩',
       position: PopupMenuPosition.under,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (value) {
         if (value == 'xlsx') onExcel();
         if (value == 'csv') onCsv();
       },
-      itemBuilder: (context) => const [
+      constraints: const BoxConstraints(minWidth: 312, maxWidth: 312),
+      itemBuilder: (context) => [
         PopupMenuItem(
           value: 'xlsx',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.table_view_rounded, size: 18),
-            title: Text('导出为 Excel（.xlsx）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('列宽已适配，打开即完整显示', style: TextStyle(fontSize: 11)),
+          padding: EdgeInsets.zero,
+          child: _menuRow(
+            context,
+            Icons.table_view_rounded,
+            '导出为 Excel（.xlsx）',
+            '列宽已适配，打开即完整显示',
           ),
         ),
         PopupMenuItem(
           value: 'csv',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.description_outlined, size: 18),
-            title: Text('导出为 CSV（.csv）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('通用文本格式；Excel 打开后需手动调整列宽', style: TextStyle(fontSize: 11)),
+          padding: EdgeInsets.zero,
+          child: _menuRow(
+            context,
+            Icons.description_outlined,
+            '导出为 CSV（.csv）',
+            '纯文本格式，Excel 打开需手动拉宽',
           ),
         ),
       ],
@@ -749,24 +818,43 @@ class StudentsPageState extends State<StudentsPage> {
       onSelected: provider.setSort,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      constraints: const BoxConstraints(minWidth: 200, maxWidth: 240),
       itemBuilder: (context) => [
         for (final mode in SortMode.values)
           PopupMenuItem(
             value: mode,
-            child: Row(
-              children: [
-                Icon(
-                  mode == provider.sort
-                      ? Icons.check_rounded
-                      : Icons.drag_handle_rounded,
-                  size: 15,
-                  color: mode == provider.sort
-                      ? scheme.primary
-                      : scheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Text(mode.label, style: const TextStyle(fontSize: 12.5)),
-              ],
+            padding: EdgeInsets.zero,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 18,
+                    child: mode == provider.sort
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: scheme.primary,
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: 11),
+                  Text(
+                    mode.label,
+                    style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFallback,
+                      fontSize: 12.5,
+                      fontWeight: mode == provider.sort
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: mode == provider.sort
+                          ? scheme.primary
+                          : scheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
       ],

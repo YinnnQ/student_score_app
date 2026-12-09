@@ -2131,20 +2131,19 @@ class _AboutCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  Icons.shield_outlined,
-                  size: 16,
-                  color: scheme.primary,
+              // 与下方条目同一套图标槽：18 宽居中，图标 18，间距 7
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: Center(
+                  child: Icon(
+                    Icons.shield_outlined,
+                    size: 18,
+                    color: scheme.primary,
+                  ),
                 ),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 7),
               Text(
                 '数据与隐私',
                 style: TextStyle(
@@ -2866,7 +2865,12 @@ Widget _privacyRow(
   child: Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(icon, size: 13, color: scheme.primary),
+      // 与上方小节标题共用 18 宽图标槽，保证图标中心列对齐
+      SizedBox(
+        width: 18,
+        height: 18,
+        child: Center(child: Icon(icon, size: 13, color: scheme.primary)),
+      ),
       const SizedBox(width: 7),
       Expanded(
         child: Column(

@@ -2162,7 +2162,7 @@ class _AboutCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _privacyRow(scheme, Icons.storage_rounded, '数据只存本机',
               '数据库路径：${provider.dataPath}'),
           _privacyRow(scheme, Icons.wifi_off_rounded, '不联网、不上传',
@@ -2171,7 +2171,7 @@ class _AboutCard extends StatelessWidget {
               '单机单人使用，启动即用；不保存任何账号信息。'),
           _privacyRow(scheme, Icons.save_alt_rounded, '备份由你掌握',
               '在「数据管理」导出 JSON 备份，文件保存在本机目录，不经过服务器。'),
-          const SizedBox(height: 4),
+          const SizedBox(height: 0),
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(

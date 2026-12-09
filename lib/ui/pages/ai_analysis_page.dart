@@ -668,10 +668,41 @@ class _TrendTab extends StatelessWidget {
         ],
       ),
     );
+    // 趋势标签：实色淡底 + 方向色文字，替代原来的灰色描边胶囊
+    final trendColor = classTrend.direction > 0
+        ? palette.success
+        : (classTrend.direction < 0 ? palette.danger : scheme.primary);
+    final trendIcon = classTrend.direction > 0
+        ? Icons.trending_up_rounded
+        : (classTrend.direction < 0
+            ? Icons.trending_down_rounded
+            : Icons.trending_flat_rounded);
     final trendBlock = _summaryBlock(
       context,
       '趋势',
-      TrendTag(direction: classTrend.direction, label: classTrend.label),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: trendColor.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(trendIcon, size: 15, color: trendColor),
+            const SizedBox(width: 5),
+            Text(
+              classTrend.label,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: trendColor,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
     final confidenceBlock = _summaryBlock(
       context,
@@ -707,7 +738,7 @@ class _TrendTab extends StatelessWidget {
           if (hasTrendData) ...[
             const SizedBox(height: 18),
             Container(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+              padding: const EdgeInsets.fromLTRB(44, 18, 44, 18),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [

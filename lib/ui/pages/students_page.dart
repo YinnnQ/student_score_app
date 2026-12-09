@@ -408,7 +408,7 @@ class StudentsPageState extends State<StudentsPage> {
                   const SizedBox(width: 8),
                   _toolbarAction(
                     context,
-                    icon: Icons.file_download_outlined,
+                    icon: Icons.file_download_rounded,
                     label: '导出成绩单',
                     showLabel: showLabels,
                     onPressed: () => _export(provider),
@@ -438,7 +438,7 @@ class StudentsPageState extends State<StudentsPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      icon: const Icon(Icons.add_rounded, size: 18),
+                      icon: const Icon(Icons.add_rounded, size: 17),
                       label: const Text('新增学生'),
                     )
                   else
@@ -490,7 +490,7 @@ class StudentsPageState extends State<StudentsPage> {
                   color: scheme.outlineVariant.withValues(alpha: 0.72),
                 ),
               ),
-              child: Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+              child: Icon(icon, size: 17, color: scheme.onSurfaceVariant),
             ),
           ),
         ),

@@ -1416,29 +1416,13 @@ class _RiskTab extends StatelessWidget {
               compact: true,
             )
           else ...[
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final itemWidth = (constraints.maxWidth - 10) / 2;
-                return Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    for (final name in factorNames)
-                      SizedBox(
-                        width: itemWidth,
-                        child: _factorTile(
-                          context,
-                          name,
-                          factorAverages[name] ?? 0,
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-            if (fill) const Spacer() else const SizedBox(height: 8),
+            if (fill) const Spacer(),
+            for (var i = 0; i < factorNames.length; i++) ...[
+              _factorRow(context, factorNames[i], factorAverages[factorNames[i]] ?? 0),
+              if (fill) const Spacer() else const SizedBox(height: 9),
+            ],
             Text(
-              '基于 ${risky.length} 名预警学生 · 分数越高风险越大',
+              '基于 ${risky.length} 名预警学生 · 得分越高越需要关注',
               style: TextStyle(fontSize: 8.5, color: scheme.onSurfaceVariant),
             ),
           ],
@@ -1565,16 +1549,19 @@ class _RiskTab extends StatelessWidget {
                     ),
                 ],
               );
-              if (constraints.maxWidth < 260) {
+              if (constraints.maxWidth < 300) {
                 return Column(
                   children: [chart, const SizedBox(height: 10), legend],
                 );
               }
+              // 圆环 + 定宽图例整体居中：图例不再被拉满整行，
+              // 名称与数值之间不会出现大段空白。
               return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   chart,
-                  const SizedBox(width: 14),
-                  Expanded(child: legend),
+                  const SizedBox(width: 20),
+                  SizedBox(width: 176, child: legend),
                 ],
               );
             },
@@ -1667,6 +1654,46 @@ class _RiskTab extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  /// 单行因子：名称 + 进度条 + 分值（不再使用嵌套小卡片，避免"卡中卡"）。
+  Widget _factorRow(BuildContext context, String name, double value) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
+    final color = value >= 60
+        ? palette.danger
+        : (value >= 30 ? palette.warning : palette.success);
+    return Row(
+      children: [
+        SizedBox(
+          width: 64,
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ProgressBar(value: (value / 100).clamp(0.0, 1.0), height: 6, color: color),
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 24,
+          child: Text(
+            value.toStringAsFixed(0),
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

@@ -370,9 +370,8 @@ class StudentsPageState extends State<StudentsPage> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final showLabels = constraints.maxWidth >= 890;
-          // 搜索框与右侧四张卡片同高（56），整行视觉平齐
           final search = SizedBox(
-            height: showLabels ? 56 : 44,
+            height: 44,
             child: TextField(
               key: const ValueKey('student-search-field'),
               controller: _searchCtrl,
@@ -455,79 +454,84 @@ class StudentsPageState extends State<StudentsPage> {
     );
   }
 
-  /// 工具栏卡片外壳：左侧图标块 + 右侧「小标题 / 大文字」，与统计卡同样的语言。
+  /// 工具栏卡片外壳：图标砖 + 单行文字，128×42；
+  /// 用「双色渐变 + 同色描边 + 柔和投影」做出参考图那种半透明的起伏感，
+  /// 而不是一块平的半透明色。
   Widget _toolbarCard({
     required BuildContext context,
     required IconData icon,
-    required String caption,
     required String label,
     required Color color,
     bool chevron = false,
     bool emphasized = false,
   }) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
-      width: 148,
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 11),
+      width: 128,
+      height: 42,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: emphasized ? 0.14 : 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: color.withValues(alpha: emphasized ? 0.40 : 0.18),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: emphasized ? 0.24 : 0.17),
+            color.withValues(alpha: emphasized ? 0.09 : 0.05),
+          ],
         ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: color.withValues(alpha: emphasized ? 0.42 : 0.22),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.12),
+            blurRadius: 9,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 26,
+            height: 26,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: emphasized ? 0.22 : 0.15),
-              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color.withValues(alpha: 0.34),
+                  color.withValues(alpha: 0.14),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: color.withValues(alpha: 0.22)),
             ),
-            child: Icon(icon, size: 18, color: color),
+            child: Icon(icon, size: 15, color: color),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 7),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    height: 1.1,
-                    color: scheme.onSurfaceVariant,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.0,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          height: 1.1,
-                          fontWeight: FontWeight.w800,
-                          color: color,
-                        ),
-                      ),
-                    ),
-                    if (chevron)
-                      Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 15,
-                        color: color,
-                      ),
-                  ],
-                ),
+                if (chevron)
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 14,
+                    color: color,
+                  ),
               ],
             ),
           ),
@@ -570,7 +574,6 @@ class StudentsPageState extends State<StudentsPage> {
       child: _toolbarCard(
         context: context,
         icon: Icons.sort_rounded,
-        caption: '排序方式',
         label: provider.sort.label,
         color: scheme.primary,
         chevron: true,
@@ -636,7 +639,6 @@ class StudentsPageState extends State<StudentsPage> {
       child: _toolbarCard(
         context: context,
         icon: Icons.upload_file_rounded,
-        caption: '录入成绩',
         label: '导入成绩',
         color: _importAccent(context),
         chevron: true,
@@ -682,7 +684,6 @@ class StudentsPageState extends State<StudentsPage> {
       child: _toolbarCard(
         context: context,
         icon: Icons.file_download_rounded,
-        caption: '输出数据',
         label: '导出成绩',
         color: palette.success,
         chevron: true,
@@ -700,7 +701,6 @@ class StudentsPageState extends State<StudentsPage> {
         child: _toolbarCard(
           context: context,
           icon: Icons.add_rounded,
-          caption: '添加学生',
           label: '新增学生',
           color: scheme.primary,
           emphasized: true,

@@ -454,41 +454,41 @@ class StudentsPageState extends State<StudentsPage> {
     );
   }
 
-  /// 工具栏卡片外壳：图标砖 + 单行文字，128×42；
-  /// 用「双色渐变 + 同色描边 + 柔和投影」做出参考图那种半透明的起伏感，
-  /// 而不是一块平的半透明色。
+  /// 工具栏卡片：图标砖 + 单行文字，128×42。
+  ///
+  /// 普通操作卡用「白底 + 细描边」，只让图标砖带一点主色；
+  /// 主操作（新增学生）用实心主色，形成唯一的重心。
+  /// 这样一排里不会出现四块彩色底，视觉更安静。
   Widget _toolbarCard({
     required BuildContext context,
     required IconData icon,
     required String label,
-    required Color color,
     bool chevron = false,
     bool emphasized = false,
   }) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = emphasized ? scheme.onPrimary : scheme.onSurface;
     return Container(
       width: 128,
       height: 42,
       padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: emphasized ? 0.24 : 0.17),
-            color.withValues(alpha: emphasized ? 0.09 : 0.05),
-          ],
-        ),
+        color: emphasized ? scheme.primary : Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color.withValues(alpha: emphasized ? 0.42 : 0.22),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.12),
-            blurRadius: 9,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: emphasized
+            ? null
+            : Border.all(
+                color: scheme.outlineVariant.withValues(alpha: 0.7),
+              ),
+        boxShadow: emphasized
+            ? [
+                BoxShadow(
+                  color: scheme.primary.withValues(alpha: 0.28),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: Row(
         children: [
@@ -496,18 +496,16 @@ class StudentsPageState extends State<StudentsPage> {
             width: 26,
             height: 26,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  color.withValues(alpha: 0.34),
-                  color.withValues(alpha: 0.14),
-                ],
-              ),
+              color: emphasized
+                  ? Colors.white.withValues(alpha: 0.20)
+                  : scheme.primary.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: color.withValues(alpha: 0.22)),
             ),
-            child: Icon(icon, size: 15, color: color),
+            child: Icon(
+              icon,
+              size: 15,
+              color: emphasized ? scheme.onPrimary : scheme.primary,
+            ),
           ),
           const SizedBox(width: 7),
           Expanded(
@@ -521,8 +519,8 @@ class StudentsPageState extends State<StudentsPage> {
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.0,
-                      fontWeight: FontWeight.w800,
-                      color: color,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
                     ),
                   ),
                 ),
@@ -530,7 +528,9 @@ class StudentsPageState extends State<StudentsPage> {
                   Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 14,
-                    color: color,
+                    color: emphasized
+                        ? scheme.onPrimary.withValues(alpha: 0.85)
+                        : scheme.onSurfaceVariant,
                   ),
               ],
             ),
@@ -575,7 +575,6 @@ class StudentsPageState extends State<StudentsPage> {
         context: context,
         icon: Icons.sort_rounded,
         label: provider.sort.label,
-        color: scheme.primary,
         chevron: true,
       ),
     );
@@ -634,7 +633,6 @@ class StudentsPageState extends State<StudentsPage> {
         context: context,
         icon: Icons.upload_file_rounded,
         label: '导入成绩',
-        color: scheme.primary,
         chevron: true,
       ),
     );
@@ -679,7 +677,6 @@ class StudentsPageState extends State<StudentsPage> {
         context: context,
         icon: Icons.file_download_rounded,
         label: '导出成绩',
-        color: scheme.primary,
         chevron: true,
       ),
     );
@@ -696,7 +693,6 @@ class StudentsPageState extends State<StudentsPage> {
           context: context,
           icon: Icons.add_rounded,
           label: '新增学生',
-          color: scheme.primary,
           emphasized: true,
         ),
       ),
@@ -1556,7 +1552,6 @@ class _StudentCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: scheme.primary,
                         ),
                       ),
                     ),
@@ -1705,7 +1700,6 @@ class _StudentCard extends StatelessWidget {
                     AppIconAction(
                       icon: Icons.assignment_ind_outlined,
                       tooltip: '成绩单',
-                      color: scheme.primary,
                       onPressed: onReport,
                     ),
                     if (compact)
@@ -1936,7 +1930,6 @@ class _StudentRowState extends State<_StudentRow> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: scheme.primary,
                         ),
                       ),
                     ),

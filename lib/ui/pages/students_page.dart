@@ -682,9 +682,11 @@ class StudentsPageState extends State<StudentsPage> {
         ),
       );
     }
+    // 垂直居中后上下各 12.5；左右各 12.5 是布局值，
+    // 再按「图标/箭头的图形留白」做 1.5dp 光学补偿，让墨迹看起来也居中。
     return Container(
       height: _toolbarButtonHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.only(left: 11, right: 14),
       decoration: BoxDecoration(
         color: filled
             ? scheme.primary

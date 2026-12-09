@@ -406,29 +406,20 @@ class StudentsPageState extends State<StudentsPage> {
                     context,
                     provider,
                     scheme,
-                    height: 44,
+                    height: 42,
                     iconOnly: !showLabels,
                   ),
                   const SizedBox(width: 8),
                   // 导入成绩：批量录入（手敲）、Excel 导入、CSV 导入都收在这里
                   _importMenu(context, showLabel: showLabels),
-                  // 组间分隔：录入 / 输出
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Container(
-                      width: 1,
-                      height: 24,
-                      color: scheme.outlineVariant.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  // 输出组：再把数据带出去
+                  const SizedBox(width: 8),
                   _exportMenu(
                     context,
                     showLabel: showLabels,
                     onExcel: () => _export(provider),
                     onCsv: () => _export(provider, excel: false),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 8),
                   if (showLabels)
                     FilledButton.icon(
                       onPressed: () => showStudentForm(context),

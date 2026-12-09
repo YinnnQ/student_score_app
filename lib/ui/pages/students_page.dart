@@ -559,11 +559,7 @@ class StudentsPageState extends State<StudentsPage> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.sort_rounded,
-              size: 17,
-              color: scheme.onSurfaceVariant,
-            ),
+            Icon(Icons.sort_rounded, size: 17, color: scheme.onSurface),
             if (!iconOnly) ...[
               const SizedBox(width: 6),
               Text(
@@ -576,8 +572,8 @@ class StudentsPageState extends State<StudentsPage> {
               const SizedBox(width: 4),
               Icon(
                 Icons.keyboard_arrow_down_rounded,
-                size: 15,
-                color: scheme.onSurfaceVariant,
+                size: 16,
+                color: scheme.onSurface,
               ),
             ],
           ],

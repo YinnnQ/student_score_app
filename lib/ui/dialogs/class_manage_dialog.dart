@@ -43,7 +43,7 @@ class ClassManageDialog extends StatelessWidget {
         compact ? 18 : 26,
         0,
         compact ? 18 : 26,
-        compact ? 20 : 28,
+        compact ? 16 : 24,
       ),
       titlePadding: EdgeInsets.fromLTRB(
         compact ? 18 : 26,
@@ -205,7 +205,7 @@ class ClassManageDialog extends StatelessWidget {
                         ),
                       ),
                       if (canScroll) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -224,7 +224,6 @@ class ClassManageDialog extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
                       ],
                     ],
                   );

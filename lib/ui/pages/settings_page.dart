@@ -502,6 +502,25 @@ class _PassingLineCard extends StatelessWidget {
                     ChoiceChip(
                       label: Text('${preset.toStringAsFixed(0)} 分'),
                       selected: (line - preset).abs() < 0.01,
+                      showCheckmark: false,
+                      labelStyle: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: (line - preset).abs() < 0.01
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
+                      selectedColor: scheme.primary.withValues(alpha: 0.10),
+                      backgroundColor: Colors.white,
+                      surfaceTintColor: Colors.transparent,
+                      side: BorderSide(
+                        color: (line - preset).abs() < 0.01
+                            ? scheme.primary.withValues(alpha: 0.55)
+                            : scheme.outlineVariant.withValues(alpha: 0.85),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       onSelected: (_) => provider.setPassingLine(preset),
                     ),
                 ],
@@ -2071,27 +2090,35 @@ class _AboutCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(Icons.shield_outlined, size: 16, color: scheme.primary),
-              const SizedBox(width: 7),
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.shield_outlined, size: 16, color: scheme.primary),
+              ),
+              const SizedBox(width: 9),
               Text(
                 '数据与隐私',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 0.2,
-                  color: scheme.primary,
+                  letterSpacing: -0.2,
+                  color: scheme.onSurface,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Divider(
                   height: 1,
-                  color: scheme.primary.withValues(alpha: 0.18),
+                  color: scheme.primary.withValues(alpha: 0.16),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 12),
           _privacyRow(scheme, Icons.storage_rounded, '数据只存本机',
               '数据库路径：${provider.dataPath}'),
           _privacyRow(scheme, Icons.wifi_off_rounded, '不联网、不上传',

@@ -437,6 +437,8 @@ class StudentsPageState extends State<StudentsPage> {
                           label: '新增学生',
                           showChevron: false,
                           filled: true,
+                          leftPad: 11,
+                          rightPad: 14,
                         ),
                       ),
                     )
@@ -527,6 +529,8 @@ class StudentsPageState extends State<StudentsPage> {
               icon: Icons.upload_file_rounded,
               label: '导入成绩',
               showChevron: true,
+              leftPad: 10.5,
+              rightPad: 10,
             )
           : _toolbarShell(
               context: context,
@@ -581,6 +585,8 @@ class StudentsPageState extends State<StudentsPage> {
               icon: Icons.file_download_rounded,
               label: '导出成绩',
               showChevron: true,
+              leftPad: 10,
+              rightPad: 10,
             )
           : _toolbarShell(
               context: context,
@@ -659,6 +665,9 @@ class StudentsPageState extends State<StudentsPage> {
     required bool showChevron,
     bool filled = false,
     bool iconOnly = false,
+    // 左右光学补偿：不同图标的图形留白不同，逐个校正到墨迹等距（单位 dp）
+    double leftPad = 11,
+    double rightPad = 10,
   }) {
     final scheme = Theme.of(context).colorScheme;
     final fg = filled ? scheme.onPrimary : scheme.onSurface;
@@ -682,11 +691,11 @@ class StudentsPageState extends State<StudentsPage> {
         ),
       );
     }
-    // 垂直居中后上下各 12.5；左右各 12.5 是布局值，
-    // 再按「图标/箭头的图形留白」做 1.5dp 光学补偿，让墨迹看起来也居中。
+    // 垂直居中后上下各 12.5；左右按各自图标的图形留白做补偿，
+    // 使四个按钮的墨迹左右都落在 14.5 左右。
     return Container(
       height: _toolbarButtonHeight,
-      padding: const EdgeInsets.only(left: 11, right: 14),
+      padding: EdgeInsets.only(left: leftPad, right: rightPad),
       decoration: BoxDecoration(
         color: filled
             ? scheme.primary
@@ -767,6 +776,8 @@ class StudentsPageState extends State<StudentsPage> {
         label: provider.sort.label,
         showChevron: !iconOnly,
         iconOnly: iconOnly,
+        leftPad: 11,
+        rightPad: 10,
       ),
     );
   }

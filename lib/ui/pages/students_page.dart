@@ -1,4 +1,5 @@
 ﻿import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -312,31 +313,87 @@ class StudentsPageState extends State<StudentsPage> {
                 ),
                 const SizedBox(width: 7),
                 PopupMenuButton<String>(
+                  key: const ValueKey('more-menu-button'),
                   tooltip: '更多操作',
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   onSelected: (value) {
-                    if (value == 'grid') showScoreGridDialog(context);
-                    if (value == 'export') _export(provider);
+                    switch (value) {
+                      case 'grid':
+                        showScoreGridDialog(context);
+                      case 'xlsx':
+                        showCsvImportDialog(
+                          context,
+                          filter: ImportFileFilter.xlsx,
+                        );
+                      case 'csv':
+                        showCsvImportDialog(
+                          context,
+                          filter: ImportFileFilter.csv,
+                        );
+                      case 'excel-out':
+                        _export(provider);
+                      case 'csv-out':
+                        _export(provider, excel: false);
+                    }
                   },
-                  itemBuilder: (context) => const [
+                  constraints: BoxConstraints(
+                    minWidth: 288,
+                    maxWidth: math.min(
+                      312,
+                      MediaQuery.sizeOf(context).width - 48,
+                    ),
+                  ),
+                  itemBuilder: (context) => [
                     PopupMenuItem(
                       value: 'grid',
-                      child: ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.grid_on_rounded, size: 19),
-                        title: Text('批量录入', style: TextStyle(fontSize: 12.5)),
+                      padding: EdgeInsets.zero,
+                      child: _menuRow(
+                        context,
+                        Icons.grid_on_rounded,
+                        '批量录入',
+                        '在表格里逐格敲分数',
                       ),
                     ),
                     PopupMenuItem(
-                      value: 'export',
-                      child: ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.file_download_outlined, size: 19),
-                        title: Text('导出成绩', style: TextStyle(fontSize: 12.5)),
+                      value: 'xlsx',
+                      padding: EdgeInsets.zero,
+                      child: _menuRow(
+                        context,
+                        Icons.table_view_rounded,
+                        'Excel 导入（.xlsx）',
+                        '自动跳过标题行',
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'csv',
+                      padding: EdgeInsets.zero,
+                      child: _menuRow(
+                        context,
+                        Icons.description_outlined,
+                        'CSV 导入（.csv）',
+                        '列顺序与导出一致',
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'excel-out',
+                      padding: EdgeInsets.zero,
+                      child: _menuRow(
+                        context,
+                        Icons.file_download_rounded,
+                        '导出为 Excel（.xlsx）',
+                        '列宽已适配',
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'csv-out',
+                      padding: EdgeInsets.zero,
+                      child: _menuRow(
+                        context,
+                        Icons.file_download_outlined,
+                        '导出为 CSV（.csv）',
+                        '纯文本格式',
                       ),
                     ),
                   ],
@@ -484,7 +541,10 @@ class StudentsPageState extends State<StudentsPage> {
   }) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      width: 312,
+      width: math.min(
+        312,
+        MediaQuery.sizeOf(context).width - 48,
+      ).toDouble(),
       padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

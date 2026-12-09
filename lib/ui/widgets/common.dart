@@ -697,9 +697,9 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // 实测：左侧因图标自带边距显宽、右侧因字距显窄，
-      // 故左右按 8.5 / 9.5 反向补偿；上下同理按 4.5 / 6.5
-      padding: const EdgeInsets.fromLTRB(8.5, 4.5, 9.5, 6.5),
+      // 实测：左侧因图标自带边距显宽、右侧因字距显窄 → 左右 8.5 / 9.5 补偿；
+      // 行高压到 1.0 后整体变矮 3dp，上下加到 6 / 8 把原始高度补回来
+      padding: const EdgeInsets.fromLTRB(8.5, 6, 9.5, 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: filled ? 0.14 : 0.075),
         borderRadius: BorderRadius.circular(8),

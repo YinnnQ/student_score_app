@@ -15,10 +15,7 @@ import '../../services/file_exchange_service.dart';
 import '../responsive.dart';
 import '../widgets/common.dart';
 
-/// 导入文件类型过滤：用于「Excel 导入 / CSV 导入 / 批量导入」三个入口。
-enum ImportFileFilter { all, csv, xlsx }
-
-/// 从 CSV / Excel 成绩单导入数据的对话框。
+/// 从 CSV 成绩单导入数据的对话框。
 ///
 /// 流程：扫描导出目录中的 CSV → 选择文件 → 解析并逐行校验 →
 /// 预览有效行、已存在学号与错误行 → 选择覆盖/跳过策略 → 事务写入。
@@ -26,28 +23,13 @@ enum ImportFileFilter { all, csv, xlsx }
 /// 宽屏为居中对话框，窄屏（Android）自动切换为全屏对话框；
 /// 预览表格在窄屏改为卡片列表，避免固定列宽横向溢出。
 class CsvImportDialog extends StatefulWidget {
-  const CsvImportDialog({super.key, this.filter = ImportFileFilter.all});
-
-  /// 只显示某一类文件（Excel / CSV），[ImportFileFilter.all] 表示都显示。
-  final ImportFileFilter filter;
+  const CsvImportDialog({super.key});
 
   @override
   State<CsvImportDialog> createState() => _CsvImportDialogState();
 }
 
 class _CsvImportDialogState extends State<CsvImportDialog> {
-  bool _accept(File file) {
-    final lower = file.path.toLowerCase();
-    switch (widget.filter) {
-      case ImportFileFilter.csv:
-        return lower.endsWith('.csv');
-      case ImportFileFilter.xlsx:
-        return lower.endsWith('.xlsx');
-      case ImportFileFilter.all:
-        return lower.endsWith('.csv') || lower.endsWith('.xlsx');
-    }
-  }
-
   List<File> _files = const [];
   File? _selected;
   CsvParseResult? _parsed;
@@ -68,9 +50,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
       _loadingFiles = true;
       _error = null;
     });
-    final files = (await ExportService.listCsvFiles())
-        .where(_accept)
-        .toList(growable: false);
+    final files = await ExportService.listCsvFiles();
     if (!mounted) return;
     setState(() {
       _files = files;
@@ -113,21 +93,12 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
   /// 这样把演示成绩单放进去后一键即可选中。
   Future<void> _pickFromSystem() async {
     try {
-      final typeGroup = XTypeGroup(
-        label: switch (widget.filter) {
-          ImportFileFilter.csv => '成绩单（CSV）',
-          ImportFileFilter.xlsx => '成绩单（Excel）',
-          ImportFileFilter.all => '成绩单（CSV / Excel）',
-        },
-        extensions: switch (widget.filter) {
-          ImportFileFilter.csv => <String>['csv'],
-          ImportFileFilter.xlsx => <String>['xlsx'],
-          ImportFileFilter.all => <String>['csv', 'xlsx'],
-        },
+      const typeGroup = XTypeGroup(
+        label: '成绩单（CSV / Excel）',
+        extensions: <String>['csv', 'xlsx'],
       );
-      final groups = <XTypeGroup>[typeGroup];
       final picked = await openFile(
-        acceptedTypeGroups: groups,
+        acceptedTypeGroups: const [typeGroup],
         initialDirectory: ExportService.outputDirectory().path,
         confirmButtonText: '选择',
       );
@@ -243,14 +214,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
             EmptyState(
               icon: Icons.file_open_outlined,
               title: '还没有可导入的 CSV 成绩单',
-              message: switch (widget.filter) {
-                ImportFileFilter.csv =>
-                  '导出目录里还没有 .csv 成绩单，可点「选择文件…」从别处挑选。',
-                ImportFileFilter.xlsx =>
-                  '导出目录里还没有 .xlsx 成绩单，可点「选择文件…」从别处挑选。',
-                ImportFileFilter.all =>
-                  '导出目录里还没有成绩单，可点「选择文件…」挑选，或先用「导出成绩单」生成一份。',
-              },
+              message: '可从设备选择 CSV，或先在“系统设置—数据管理”中导出成绩单。',
               action: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -886,13 +850,10 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
 }
 
 /// 打开导入对话框，返回导入结果（取消时返回 null）。
-Future<CsvImportResult?> showCsvImportDialog(
-  BuildContext context, {
-  ImportFileFilter filter = ImportFileFilter.all,
-}) {
+Future<CsvImportResult?> showCsvImportDialog(BuildContext context) {
   return showDialog<CsvImportResult>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => CsvImportDialog(filter: filter),
+    builder: (_) => const CsvImportDialog(),
   );
 }

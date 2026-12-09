@@ -410,8 +410,14 @@ class StudentsPageState extends State<StudentsPage> {
                     iconOnly: !showLabels,
                   ),
                   const SizedBox(width: 8),
-                  // 录入组：先把数据带进来（点开可选批量 / Excel / CSV）
-                  _importMenu(context, showLabel: showLabels),
+                  // 录入组：先把数据带进来
+                  _toolbarAction(
+                    context,
+                    icon: Icons.upload_file_rounded,
+                    label: '导入成绩单',
+                    showLabel: showLabels,
+                    onPressed: () => showCsvImportDialog(context),
+                  ),
                   const SizedBox(width: 8),
                   _toolbarAction(
                     context,
@@ -479,114 +485,6 @@ class StudentsPageState extends State<StudentsPage> {
     );
   }
 
-  /// 工具栏下拉按钮的统一外壳（带文字与箭头）。
-  Widget _toolbarButtonShell({
-    required String label,
-    required IconData icon,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      height: 42,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.7),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 17, color: scheme.onSurface),
-          const SizedBox(width: 7),
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppTheme.fontFamily,
-              fontFamilyFallback: AppTheme.fontFallback,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurface,
-            ),
-          ),
-          const SizedBox(width: 3),
-          Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 16,
-            color: scheme.onSurface,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 窄屏纯图标下拉按钮外壳。
-  Widget _toolbarIconShell({required IconData icon}) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.72),
-        ),
-      ),
-      child: Icon(icon, size: 17, color: scheme.onSurfaceVariant),
-    );
-  }
-
-  /// 导入菜单：批量导入（CSV+Excel）与按格式单列的 Excel / CSV 导入。
-  Widget _importMenu(BuildContext context, {required bool showLabel}) {
-    final scheme = Theme.of(context).colorScheme;
-    return PopupMenuButton<ImportFileFilter>(
-      tooltip: '导入成绩',
-      position: PopupMenuPosition.under,
-      onSelected: (filter) => showCsvImportDialog(context, filter: filter),
-      itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: ImportFileFilter.all,
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.library_add_outlined, size: 18),
-            title: Text('批量导入', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text(
-              '一次导入整班成绩，CSV 与 Excel 都可以',
-              style: TextStyle(fontSize: 11),
-            ),
-          ),
-        ),
-        PopupMenuItem(
-          value: ImportFileFilter.xlsx,
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.table_view_rounded, size: 18),
-            title: Text('Excel 导入（.xlsx）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('自动跳过标题行，按课程名对齐列', style: TextStyle(fontSize: 11)),
-          ),
-        ),
-        PopupMenuItem(
-          value: ImportFileFilter.csv,
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.description_outlined, size: 18),
-            title: Text('CSV 导入（.csv）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('通用文本格式，列顺序与导出一致', style: TextStyle(fontSize: 11)),
-          ),
-        ),
-      ],
-      child: showLabel
-          ? _toolbarButtonShell(
-              label: '导入成绩',
-              icon: Icons.upload_file_rounded,
-            )
-          : _toolbarIconShell(icon: Icons.upload_file_rounded),
-    );
-  }
-
   /// 导出菜单：Excel（默认，列宽合适不会被截断）与 CSV 两种格式。
   Widget _exportMenu(
     BuildContext context, {
@@ -596,7 +494,7 @@ class StudentsPageState extends State<StudentsPage> {
   }) {
     final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<String>(
-      tooltip: '导出成绩',
+      tooltip: '导出成绩单',
       position: PopupMenuPosition.under,
       onSelected: (value) {
         if (value == 'xlsx') onExcel();
@@ -625,11 +523,58 @@ class StudentsPageState extends State<StudentsPage> {
         ),
       ],
       child: showLabel
-          ? _toolbarButtonShell(
-              label: '导出成绩',
-              icon: Icons.file_download_rounded,
+          ? Container(
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.7),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.file_download_rounded,
+                    size: 17,
+                    color: scheme.onSurface,
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    '导出成绩单',
+                    style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFallback,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: scheme.onSurface,
+                  ),
+                ],
+              ),
             )
-          : _toolbarIconShell(icon: Icons.file_download_rounded),
+          : Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.72),
+                ),
+              ),
+              child: Icon(
+                Icons.file_download_rounded,
+                size: 17,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
     );
   }
 

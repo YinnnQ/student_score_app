@@ -56,6 +56,10 @@ class StudentsPage extends StatefulWidget {
   State<StudentsPage> createState() => StudentsPageState();
 }
 
+/// 工具栏四个按钮的统一尺寸：同宽同高，内边距与图标字号也完全一致。
+const double _toolbarButtonWidth = 128.0;
+const double _toolbarButtonHeight = 42.0;
+
 class StudentsPageState extends State<StudentsPage> {
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
@@ -421,34 +425,38 @@ class StudentsPageState extends State<StudentsPage> {
                   ),
                   const SizedBox(width: 8),
                   if (showLabels)
-                    FilledButton.icon(
-                      onPressed: () => showStudentForm(context),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 42),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        textStyle: const TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontFamilyFallback: AppTheme.fontFallback,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => showStudentForm(context),
+                        child: _toolbarShell(
+                          context: context,
+                          icon: Icons.add_rounded,
+                          label: '新增学生',
+                          showChevron: false,
+                          filled: true,
                         ),
                       ),
-                      icon: const Icon(Icons.add_rounded, size: 17),
-                      label: const Text('新增学生'),
                     )
                   else
                     Tooltip(
                       message: '新增学生',
-                      child: FilledButton(
-                        onPressed: () => showStudentForm(context),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(42, 42),
-                          padding: EdgeInsets.zero,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => showStudentForm(context),
+                          child: _toolbarShell(
+                            context: context,
+                            icon: Icons.add_rounded,
+                            label: '新增学生',
+                            showChevron: false,
+                            filled: true,
+                            iconOnly: true,
+                          ),
                         ),
-                        child: const Icon(Icons.add_rounded, size: 20),
                       ),
                     ),
                 ],
@@ -514,57 +522,18 @@ class StudentsPageState extends State<StudentsPage> {
         ),
       ],
       child: showLabel
-          ? Container(
-              height: 42,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.7),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.upload_file_rounded,
-                    size: 17,
-                    color: scheme.onSurface,
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    '导入成绩',
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      fontFamilyFallback: AppTheme.fontFallback,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 3),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 16,
-                    color: scheme.onSurface,
-                  ),
-                ],
-              ),
+          ? _toolbarShell(
+              context: context,
+              icon: Icons.upload_file_rounded,
+              label: '导入成绩',
+              showChevron: true,
             )
-          : Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.72),
-                ),
-              ),
-              child: Icon(
-                Icons.upload_file_rounded,
-                size: 17,
-                color: scheme.onSurfaceVariant,
-              ),
+          : _toolbarShell(
+              context: context,
+              icon: Icons.upload_file_rounded,
+              label: '导入成绩',
+              showChevron: false,
+              iconOnly: true,
             ),
     );
   }
@@ -607,57 +576,18 @@ class StudentsPageState extends State<StudentsPage> {
         ),
       ],
       child: showLabel
-          ? Container(
-              height: 42,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.7),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.file_download_rounded,
-                    size: 17,
-                    color: scheme.onSurface,
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    '导出成绩',
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      fontFamilyFallback: AppTheme.fontFallback,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 3),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 16,
-                    color: scheme.onSurface,
-                  ),
-                ],
-              ),
+          ? _toolbarShell(
+              context: context,
+              icon: Icons.file_download_rounded,
+              label: '导出成绩',
+              showChevron: true,
             )
-          : Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.72),
-                ),
-              ),
-              child: Icon(
-                Icons.file_download_rounded,
-                size: 17,
-                color: scheme.onSurfaceVariant,
-              ),
+          : _toolbarShell(
+              context: context,
+              icon: Icons.file_download_rounded,
+              label: '导出成绩',
+              showChevron: false,
+              iconOnly: true,
             ),
     );
   }
@@ -716,6 +646,84 @@ class StudentsPageState extends State<StudentsPage> {
     );
   }
 
+  /// 工具栏按钮的统一外壳：128×42，内边距 12，图标 17、间距 7、文字 13、
+  /// 箭头 15、箭头前 4。四个按钮共用同一套数值，保证尺寸与内部间距完全相同。
+  Widget _toolbarShell({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required bool showChevron,
+    bool filled = false,
+    bool iconOnly = false,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = filled ? scheme.onPrimary : scheme.onSurface;
+    if (iconOnly) {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: filled ? scheme.primary : null,
+          borderRadius: BorderRadius.circular(12),
+          border: filled
+              ? null
+              : Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.72),
+                ),
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: filled ? scheme.onPrimary : scheme.onSurfaceVariant,
+        ),
+      );
+    }
+    return Container(
+      width: _toolbarButtonWidth,
+      height: _toolbarButtonHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: filled
+            ? scheme.primary
+            : (Theme.of(context).cardTheme.color ?? scheme.surface),
+        borderRadius: BorderRadius.circular(12),
+        border: filled
+            ? null
+            : Border.all(
+                color: scheme.outlineVariant.withValues(alpha: 0.7),
+              ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 17, color: fg),
+          const SizedBox(width: 7),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFallback,
+              fontSize: 13,
+              height: 1.0,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+          if (showChevron) ...[
+            const SizedBox(width: 4),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 15,
+              color: filled ? scheme.onPrimary : scheme.onSurfaceVariant,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _sortButton(
     BuildContext context,
     StudentProvider provider,
@@ -749,40 +757,12 @@ class StudentsPageState extends State<StudentsPage> {
             ),
           ),
       ],
-      child: Container(
-        height: height,
-        width: iconOnly ? 44 : null,
-        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : 14),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color ?? scheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: scheme.outlineVariant.withValues(alpha: 0.7),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.sort_rounded, size: 17, color: scheme.onSurface),
-            if (!iconOnly) ...[
-              const SizedBox(width: 6),
-              Text(
-                provider.sort.label,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 16,
-                color: scheme.onSurface,
-              ),
-            ],
-          ],
-        ),
+      child: _toolbarShell(
+        context: context,
+        icon: Icons.sort_rounded,
+        label: provider.sort.label,
+        showChevron: !iconOnly,
+        iconOnly: iconOnly,
       ),
     );
   }

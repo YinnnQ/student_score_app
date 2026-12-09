@@ -544,7 +544,15 @@ class StudentsPageState extends State<StudentsPage> {
       tooltip: '导入成绩',
       position: PopupMenuPosition.under,
       padding: const EdgeInsets.symmetric(vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      color: Theme.of(context).cardTheme.color ?? scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 14,
+      shadowColor: Colors.black.withValues(alpha: 0.16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.55)),
+      ),
+
       onSelected: (value) {
         switch (value) {
           case 'grid':
@@ -620,7 +628,15 @@ class StudentsPageState extends State<StudentsPage> {
       tooltip: '导出成绩',
       position: PopupMenuPosition.under,
       padding: const EdgeInsets.symmetric(vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      color: Theme.of(context).cardTheme.color ?? scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 14,
+      shadowColor: Colors.black.withValues(alpha: 0.16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.55)),
+      ),
+
       onSelected: (value) {
         if (value == 'xlsx') onExcel();
         if (value == 'csv') onCsv();
@@ -814,15 +830,25 @@ class StudentsPageState extends State<StudentsPage> {
     bool iconOnly = false,
   }) {
     return PopupMenuButton<SortMode>(
+      key: const ValueKey('sort-menu-button'),
       tooltip: '排序方式：${provider.sort.label}',
       onSelected: provider.setSort,
       position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      constraints: const BoxConstraints(minWidth: 200, maxWidth: 240),
+      constraints: const BoxConstraints(minWidth: 208, maxWidth: 240),
+      color: Theme.of(context).cardTheme.color ?? scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 14,
+      shadowColor: Colors.black.withValues(alpha: 0.16),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.55)),
+      ),
       itemBuilder: (context) => [
         for (final mode in SortMode.values)
           PopupMenuItem(
             value: mode,
+            height: 40,
             padding: EdgeInsets.zero,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

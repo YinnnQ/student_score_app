@@ -432,7 +432,7 @@ class StudentsPageState extends State<StudentsPage> {
                           fontFamily: AppTheme.fontFamily,
                           fontFamilyFallback: AppTheme.fontFallback,
                           fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -506,7 +506,7 @@ class StudentsPageState extends State<StudentsPage> {
           fontFamily: AppTheme.fontFamily,
           fontFamilyFallback: AppTheme.fontFallback,
           fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         side: BorderSide(
@@ -573,7 +573,7 @@ class StudentsPageState extends State<StudentsPage> {
                 provider.sort.label,
                 style: const TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(width: 4),

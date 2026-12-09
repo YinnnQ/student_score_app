@@ -243,8 +243,15 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
     ColorScheme scheme,
   ) {
     final noStudents = provider.students.isEmpty;
+    // 左右留白比其它页略窄，让趋势卡更宽，宽高比更好看
+    final pagePad = context.pagePadding;
     return SingleChildScrollView(
-      padding: context.pagePadding.copyWith(top: 16),
+      padding: EdgeInsets.fromLTRB(
+        pagePad.left * 0.7,
+        16,
+        pagePad.right * 0.7,
+        pagePad.bottom,
+      ),
       child: AppCard(
         padding: EdgeInsets.symmetric(
           horizontal: context.isCompactLayout ? 16 : 32,
@@ -682,6 +689,7 @@ class _TrendTab extends StatelessWidget {
       ),
     );
     final trendCard = AppCard(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -693,9 +701,9 @@ class _TrendTab extends StatelessWidget {
             icon: Icons.show_chart_rounded,
           ),
           if (hasTrendData) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
             Container(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -803,16 +811,19 @@ class _TrendTab extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           if (hasTrendData)
-            LineChart(
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: LineChart(
               points: [
                 for (final item in classHistory)
                   ChartPoint(label: item.exam.name, value: item.average),
               ],
               height: 240,
-              prediction: ChartPrediction(
-                value: classTrend.predicted,
-                low: predictionBand?.low,
-                high: predictionBand?.high,
+                prediction: ChartPrediction(
+                  value: classTrend.predicted,
+                  low: predictionBand?.low,
+                  high: predictionBand?.high,
+                ),
               ),
             )
           else

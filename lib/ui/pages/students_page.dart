@@ -370,8 +370,9 @@ class StudentsPageState extends State<StudentsPage> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final showLabels = constraints.maxWidth >= 890;
+          // 搜索框与右侧四张卡片同高（56），整行视觉平齐
           final search = SizedBox(
-            height: 44,
+            height: showLabels ? 56 : 44,
             child: TextField(
               key: const ValueKey('student-search-field'),
               controller: _searchCtrl,
@@ -405,47 +406,32 @@ class StudentsPageState extends State<StudentsPage> {
                     ),
                   ),
                   const Spacer(),
-                  _sortButton(
-                    context,
-                    provider,
-                    scheme,
-                    height: 42,
-                    iconOnly: !showLabels,
-                  ),
-                  const SizedBox(width: 8),
-                  // 导入成绩：批量录入（手敲）、Excel 导入、CSV 导入都收在这里
-                  _importMenu(context, showLabel: showLabels),
-                  const SizedBox(width: 8),
-                  _exportMenu(
-                    context,
-                    showLabel: showLabels,
-                    onExcel: () => _export(provider),
-                    onCsv: () => _export(provider, excel: false),
-                  ),
-                  const SizedBox(width: 8),
-                  if (showLabels)
-                    SizedBox(
-                      width: _toolbarButtonWidth,
-                      child: FilledButton.icon(
-                      onPressed: () => showStudentForm(context),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 42),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        textStyle: const TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontFamilyFallback: AppTheme.fontFallback,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                        icon: const Icon(Icons.add_rounded, size: 17),
-                        label: const Text('新增学生'),
-                      ),
-                    )
-                  else
+                  if (showLabels) ...[
+                    _sortCard(context, provider, scheme),
+                    const SizedBox(width: 8),
+                    _importCard(context, scheme),
+                    const SizedBox(width: 8),
+                    _exportCard(context, scheme, provider),
+                    const SizedBox(width: 8),
+                    _newStudentCard(context, scheme),
+                  ] else ...[
+                    _sortButton(
+                      context,
+                      provider,
+                      scheme,
+                      height: 42,
+                      iconOnly: true,
+                    ),
+                    const SizedBox(width: 8),
+                    _importMenu(context, showLabel: false),
+                    const SizedBox(width: 8),
+                    _exportMenu(
+                      context,
+                      showLabel: false,
+                      onExcel: () => _export(provider),
+                      onCsv: () => _export(provider, excel: false),
+                    ),
+                    const SizedBox(width: 8),
                     Tooltip(
                       message: '新增学生',
                       child: FilledButton(
@@ -457,6 +443,7 @@ class StudentsPageState extends State<StudentsPage> {
                         child: const Icon(Icons.add_rounded, size: 20),
                       ),
                     ),
+                  ],
                 ],
               ),
               const SizedBox(height: 9),
@@ -464,6 +451,260 @@ class StudentsPageState extends State<StudentsPage> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// 工具栏卡片外壳：左侧图标块 + 右侧「小标题 / 大文字」，与统计卡同样的语言。
+  Widget _toolbarCard({
+    required BuildContext context,
+    required IconData icon,
+    required String caption,
+    required String label,
+    required Color color,
+    bool chevron = false,
+    bool emphasized = false,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 148,
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: emphasized ? 0.14 : 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: color.withValues(alpha: emphasized ? 0.40 : 0.18),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: emphasized ? 0.22 : 0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    height: 1.1,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          height: 1.1,
+                          fontWeight: FontWeight.w800,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                    if (chevron)
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 15,
+                        color: color,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sortCard(
+    BuildContext context,
+    StudentProvider provider,
+    ColorScheme scheme,
+  ) {
+    return PopupMenuButton<SortMode>(
+      tooltip: '排序方式：${provider.sort.label}',
+      onSelected: provider.setSort,
+      position: PopupMenuPosition.under,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      itemBuilder: (context) => [
+        for (final mode in SortMode.values)
+          PopupMenuItem(
+            value: mode,
+            child: Row(
+              children: [
+                Icon(
+                  mode == provider.sort
+                      ? Icons.check_rounded
+                      : Icons.drag_handle_rounded,
+                  size: 15,
+                  color: mode == provider.sort
+                      ? scheme.primary
+                      : scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Text(mode.label, style: const TextStyle(fontSize: 12.5)),
+              ],
+            ),
+          ),
+      ],
+      child: _toolbarCard(
+        context: context,
+        icon: Icons.sort_rounded,
+        caption: '排序方式',
+        label: provider.sort.label,
+        color: scheme.primary,
+        chevron: true,
+      ),
+    );
+  }
+
+  /// 导入卡使用蓝色，与排序/新增的靛蓝、导出的绿色区分开。
+  Color _importAccent(BuildContext context) {
+    final accents = context.palette.navAccents;
+    return accents.length > 4 ? accents[4] : Theme.of(context).colorScheme.primary;
+  }
+
+  Widget _importCard(BuildContext context, ColorScheme scheme) {
+    return PopupMenuButton<String>(
+      tooltip: '导入成绩',
+      position: PopupMenuPosition.under,
+      onSelected: (value) {
+        switch (value) {
+          case 'grid':
+            showScoreGridDialog(context);
+          case 'xlsx':
+            showCsvImportDialog(context, filter: ImportFileFilter.xlsx);
+          case 'csv':
+            showCsvImportDialog(context, filter: ImportFileFilter.csv);
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: 'grid',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.grid_on_rounded, size: 18),
+            title: Text('批量录入', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text(
+              '在表格里逐格敲分数，不需要文件',
+              style: TextStyle(fontSize: 11),
+            ),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'xlsx',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.table_view_rounded, size: 18),
+            title: Text('Excel 导入（.xlsx）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('自动跳过标题行，按课程名对齐列', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'csv',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.description_outlined, size: 18),
+            title: Text('CSV 导入（.csv）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('通用文本格式，列顺序与导出一致', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+      ],
+      child: _toolbarCard(
+        context: context,
+        icon: Icons.upload_file_rounded,
+        caption: '录入成绩',
+        label: '导入成绩',
+        color: _importAccent(context),
+        chevron: true,
+      ),
+    );
+  }
+
+  Widget _exportCard(
+    BuildContext context,
+    ColorScheme scheme,
+    StudentProvider provider,
+  ) {
+    final palette = context.palette;
+    return PopupMenuButton<String>(
+      tooltip: '导出成绩',
+      position: PopupMenuPosition.under,
+      onSelected: (value) {
+        if (value == 'xlsx') _export(provider);
+        if (value == 'csv') _export(provider, excel: false);
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: 'xlsx',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.table_view_rounded, size: 18),
+            title: Text('导出为 Excel（.xlsx）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('列宽已适配，打开即完整显示', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'csv',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.description_outlined, size: 18),
+            title: Text('导出为 CSV（.csv）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('通用文本格式；Excel 打开后需手动调整列宽', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+      ],
+      child: _toolbarCard(
+        context: context,
+        icon: Icons.file_download_rounded,
+        caption: '输出数据',
+        label: '导出成绩',
+        color: palette.success,
+        chevron: true,
+      ),
+    );
+  }
+
+  Widget _newStudentCard(BuildContext context, ColorScheme scheme) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => showStudentForm(context),
+        child: _toolbarCard(
+          context: context,
+          icon: Icons.add_rounded,
+          caption: '添加学生',
+          label: '新增学生',
+          color: scheme.primary,
+          emphasized: true,
+        ),
       ),
     );
   }

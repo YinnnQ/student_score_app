@@ -429,6 +429,8 @@ class StudentsPageState extends State<StudentsPage> {
                         minimumSize: const Size(0, 42),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         textStyle: const TextStyle(
+                          fontFamily: AppTheme.fontFamily,
+                          fontFamilyFallback: AppTheme.fontFallback,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -500,7 +502,12 @@ class StudentsPageState extends State<StudentsPage> {
         minimumSize: const Size(0, 42),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         foregroundColor: scheme.onSurface,
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          fontFamilyFallback: AppTheme.fontFallback,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         side: BorderSide(
           color: scheme.outlineVariant.withValues(alpha: 0.7),

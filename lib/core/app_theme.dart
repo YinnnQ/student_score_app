@@ -29,6 +29,12 @@ class AppTheme {
   static const Color gold = Color(0xFFF0A928);
 
   /// 平台字体回退链：拉丁与数字优先 Manrope，中文使用系统高质量黑体。
+  /// 界面正文统一字体（含中文），供自定义 TextStyle 复用以避免回退到系统字体。
+  static const String fontFamily = 'NotoSansSC';
+
+  /// 对外暴露的字体回退链。
+  static const List<String> fontFallback = _fontFallback;
+
   static const List<String> _fontFallback = <String>[
     'NotoSansSC',
     'Microsoft YaHei UI',

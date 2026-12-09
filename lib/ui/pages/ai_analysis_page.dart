@@ -685,9 +685,9 @@ class _TrendTab extends StatelessWidget {
       '参考值，\n不是最终成绩',
       textAlign: TextAlign.right,
       style: TextStyle(
-        fontSize: 10,
-        height: 1.5,
-        color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
+        fontSize: 10.5,
+        height: 1.55,
+        color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
       ),
     );
 
@@ -780,15 +780,30 @@ class _TrendTab extends StatelessWidget {
                       ],
                     );
                   }
+                  // 宽屏：四段等分（预测 / 趋势 / 可信度 / 说明），
+                  // 用细分隔线分栏，避免「左边挤成一堆、右边一句说明孤零零飘着」
+                  Widget divider() => Container(
+                    width: 1,
+                    height: 38,
+                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    color: scheme.primary.withValues(alpha: 0.10),
+                  );
                   return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      predictedBlock,
-                      const SizedBox(width: 40),
-                      trendBlock,
-                      const SizedBox(width: 40),
-                      confidenceBlock,
-                      const Spacer(),
-                      caveat,
+                      Expanded(flex: 32, child: predictedBlock),
+                      divider(),
+                      Expanded(flex: 24, child: trendBlock),
+                      divider(),
+                      Expanded(flex: 22, child: confidenceBlock),
+                      divider(),
+                      Expanded(
+                        flex: 30,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: caveat,
+                        ),
+                      ),
                     ],
                   );
                 },

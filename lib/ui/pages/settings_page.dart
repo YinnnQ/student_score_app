@@ -2131,15 +2131,17 @@ class _AboutCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              SizedBox(
+              Container(
                 width: 26,
-                height: 20,
-                child: Center(
-                  child: Icon(
-                    Icons.shield_outlined,
-                    size: 18,
-                    color: scheme.primary,
-                  ),
+                height: 26,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.shield_outlined,
+                  size: 16,
+                  color: scheme.primary,
                 ),
               ),
               const SizedBox(width: 9),
@@ -2147,7 +2149,6 @@ class _AboutCard extends StatelessWidget {
                 '数据与隐私',
                 style: TextStyle(
                   fontSize: 15,
-                  height: 1.0,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
                   color: scheme.onSurface,

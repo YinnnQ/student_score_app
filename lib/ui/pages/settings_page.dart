@@ -1560,7 +1560,7 @@ class _DataCard extends StatelessWidget {
           _action(
             context,
             Icons.upload_file_rounded,
-            '导入成绩（CSV / Excel）',
+            '导入成绩单（CSV / Excel）',
             '支持 .csv 与 .xlsx，可选择文件或读取导出目录中的成绩单',
             scheme.primary,
             () => _importCsv(context),

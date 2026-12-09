@@ -410,17 +410,11 @@ class StudentsPageState extends State<StudentsPage> {
                     iconOnly: !showLabels,
                   ),
                   const SizedBox(width: 8),
-                  _exportMenu(
-                    context,
-                    showLabel: showLabels,
-                    onExcel: () => _export(provider),
-                    onCsv: () => _export(provider, excel: false),
-                  ),
-                  const SizedBox(width: 8),
+                  // 录入组：先把数据带进来
                   _toolbarAction(
                     context,
                     icon: Icons.upload_file_rounded,
-                    label: '导入成绩',
+                    label: '导入成绩单',
                     showLabel: showLabels,
                     onPressed: () => showCsvImportDialog(context),
                   ),
@@ -431,6 +425,22 @@ class StudentsPageState extends State<StudentsPage> {
                     label: '批量录入',
                     showLabel: showLabels,
                     onPressed: () => showScoreGridDialog(context),
+                  ),
+                  // 组间分隔：录入 / 输出
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Container(
+                      width: 1,
+                      height: 24,
+                      color: scheme.outlineVariant.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  // 输出组：再把数据带出去
+                  _exportMenu(
+                    context,
+                    showLabel: showLabels,
+                    onExcel: () => _export(provider),
+                    onCsv: () => _export(provider, excel: false),
                   ),
                   const SizedBox(width: 9),
                   if (showLabels)

@@ -2679,15 +2679,6 @@ class _ProfileHero extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                '负责本班成绩录入、统计分析、预警跟踪与成绩单导出，数据只保存在这台电脑。',
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1.5,
-                  color: palette.sidebarMuted,
-                ),
-              ),
               ],
             ),
           ),

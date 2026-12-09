@@ -757,7 +757,13 @@ class _TrendTab extends StatelessWidget {
           if (hasTrendData) ...[
             const SizedBox(height: 18),
             Container(
-              padding: const EdgeInsets.fromLTRB(44, 18, 44, 18),
+              // 窄屏四边等距 16；宽屏左右 44 让两侧数值向中间收
+              padding: EdgeInsets.fromLTRB(
+                compact ? 16 : 44,
+                16,
+                compact ? 16 : 44,
+                16,
+              ),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [

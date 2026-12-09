@@ -7,6 +7,7 @@ import '../../core/app_theme.dart';
 import '../widgets/hero_decor.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../data/seed_data.dart';
 import '../../providers/student_provider.dart';
 import '../../services/export_service.dart';
 import '../../services/file_exchange_service.dart';
@@ -1578,7 +1579,8 @@ class _DataCard extends StatelessWidget {
             context,
             Icons.settings_backup_restore_rounded,
             '重置演示数据',
-            '恢复 3 个班级 · 28 名学生 × 5 门课程的初始数据',
+            '恢复 ${kSeedClasses.length} 个班级 · ${kSeedStudents.length} 名学生 × '
+              '${kSeedCourses.length} 门课程的初始数据',
             palette.warning,
             () => _reset(context),
           ),

@@ -25,6 +25,10 @@ class _LoginDialogState extends State<_LoginDialog> {
   bool _obscure = true;
   String? _error;
 
+  /// 打开弹窗那一刻的登录态：据此决定显示「账号」还是「登录表单」。
+  /// 用固定值而不是 watch，避免退出/登录时内容先切换再关闭造成一帧闪动。
+  late final bool _showAccount = context.read<AuthProvider>().isLoggedIn;
+
   /// 一键填入演示账号（表单默认为空，由用户主动点击）。
   void _fillDemoAccount() {
     setState(() {
@@ -88,7 +92,7 @@ class _LoginDialogState extends State<_LoginDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      auth.isLoggedIn
+                      _showAccount
                           ? Icons.verified_user_outlined
                           : Icons.login_rounded,
                       size: 20,
@@ -98,7 +102,7 @@ class _LoginDialogState extends State<_LoginDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      auth.isLoggedIn ? '当前账号' : '登录',
+                      _showAccount ? '当前账号' : '登录',
                       style: const TextStyle(
                         fontSize: 16.5,
                         letterSpacing: -0.3,
@@ -120,7 +124,7 @@ class _LoginDialogState extends State<_LoginDialog> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(26, 22, 26, 24),
-              child: auth.isLoggedIn ? _account(context, auth) : _form(context),
+              child: _showAccount ? _account(context, auth) : _form(context),
             ),
           ],
         ),

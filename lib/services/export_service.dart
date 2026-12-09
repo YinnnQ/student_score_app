@@ -194,7 +194,10 @@ class ExportService {
       buffer.writeln(row.map(_escapeCsv).join(','));
     }
     buffer.writeln();
-    buffer.writeln('导出时间,${DateTime.now().toString().substring(0, 19)}');
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    // 用中文写法并保留分钟，Excel 不会把该单元格识别成日期时间（避免列宽不足显示 ####）
+    buffer.writeln('导出时间,${now.year}年${now.month}月${now.day}日 ${two(now.hour)}:${two(now.minute)}');
     final selectedExam =
         currentExam ??
         (exams.isEmpty

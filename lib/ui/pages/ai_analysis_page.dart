@@ -1672,7 +1672,12 @@ class _RiskTab extends StatelessWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+            // 用主文字色而不是次要灰蓝：与右侧彩色分值形成清晰的主次关系
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
+            ),
           ),
         ),
         const SizedBox(width: 10),

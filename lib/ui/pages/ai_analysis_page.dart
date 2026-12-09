@@ -643,7 +643,7 @@ class _TrendTab extends StatelessWidget {
           Text(
             classTrend.predicted.toStringAsFixed(1),
             style: TextStyle(
-              fontSize: 30,
+              fontSize: 38,
               height: 1.0,
               fontWeight: FontWeight.w800,
               color: scheme.primary,
@@ -652,7 +652,7 @@ class _TrendTab extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             '分',
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -668,12 +668,12 @@ class _TrendTab extends StatelessWidget {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.verified_rounded, size: 15, color: confidenceColor),
-          const SizedBox(width: 4),
+          Icon(Icons.verified_rounded, size: 19, color: confidenceColor),
+          const SizedBox(width: 6),
           Text(
             trendConfidenceLabel(classTrend.r2),
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 19,
               fontWeight: FontWeight.w800,
               color: confidenceColor,
             ),
@@ -681,16 +681,6 @@ class _TrendTab extends StatelessWidget {
         ],
       ),
     );
-    final caveat = Text(
-      '参考值，\n不是最终成绩',
-      textAlign: TextAlign.right,
-      style: TextStyle(
-        fontSize: 10.5,
-        height: 1.55,
-        color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
-      ),
-    );
-
     final trendCard = AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -766,7 +756,7 @@ class _TrendTab extends StatelessWidget {
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
-                                '预测为参考值，不作为最终成绩',
+                                '虚线为预测值，阴影为可能的波动范围 · 参考值，不作为最终成绩',
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: scheme.onSurfaceVariant.withValues(
@@ -780,28 +770,29 @@ class _TrendTab extends StatelessWidget {
                       ],
                     );
                   }
-                  // 宽屏：四段等分（预测 / 趋势 / 可信度 / 说明），
-                  // 用细分隔线分栏，避免「左边挤成一堆、右边一句说明孤零零飘着」
-                  Widget divider() => Container(
-                    width: 1,
-                    height: 38,
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    color: scheme.primary.withValues(alpha: 0.10),
-                  );
+                  // 宽屏：三块等分铺满整条，靠间距与字号层级区分，不用分栏线
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(flex: 32, child: predictedBlock),
-                      divider(),
-                      Expanded(flex: 24, child: trendBlock),
-                      divider(),
-                      Expanded(flex: 22, child: confidenceBlock),
-                      divider(),
                       Expanded(
-                        flex: 30,
+                        flex: 4,
                         child: Align(
-                          alignment: Alignment.centerRight,
-                          child: caveat,
+                          alignment: Alignment.centerLeft,
+                          child: predictedBlock,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 3,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: trendBlock,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 3,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: confidenceBlock,
                         ),
                       ),
                     ],
@@ -817,7 +808,7 @@ class _TrendTab extends StatelessWidget {
                 for (final item in classHistory)
                   ChartPoint(label: item.exam.name, value: item.average),
               ],
-              height: 240,
+              height: 188,
               prediction: ChartPrediction(
                 value: classTrend.predicted,
                 low: predictionBand?.low,
@@ -826,7 +817,7 @@ class _TrendTab extends StatelessWidget {
             )
           else
             const SizedBox(
-              height: 240,
+              height: 188,
               child: EmptyState(
                 icon: Icons.timeline_rounded,
                 title: '数据不足，至少两次考试才能预测',
@@ -846,7 +837,7 @@ class _TrendTab extends StatelessWidget {
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
-                    '虚线为预测值，阴影为可能的波动范围。',
+                    '虚线为预测值，阴影为可能的波动范围 · 参考值，不作为最终成绩。',
                     style: TextStyle(
                       fontSize: 10.5,
                       color: scheme.onSurfaceVariant,
@@ -946,7 +937,7 @@ class _TrendTab extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 12.5,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.2,
             color: scheme.onSurfaceVariant,

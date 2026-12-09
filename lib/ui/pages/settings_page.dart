@@ -63,7 +63,15 @@ class SettingsPage extends StatelessWidget {
         value: '${provider.students.length}',
         unit: '名学生',
         caption: '备份 · 导出 · CSV 导入',
-        onTap: () => _openSheet(context, '数据管理', _DataCard(provider: provider, embedded: true), icon: Icons.storage_rounded),
+        onTap: () => _openSheet(
+        context,
+        '数据管理',
+        (ctx) => _DataCard(
+          provider: ctx.read<StudentProvider>(),
+          embedded: true,
+        ),
+        icon: Icons.storage_rounded,
+      ),
       ),
       _SettingTile(
         icon: Icons.palette_outlined,
@@ -72,7 +80,16 @@ class SettingsPage extends StatelessWidget {
         value: '4',
         unit: '套配色',
         caption: settings.appearanceLabel,
-        onTap: () => _openSheet(context, '外观主题', _ThemeCard(settings: settings, embedded: true), icon: Icons.palette_outlined, maxWidth: 820),
+        onTap: () => _openSheet(
+        context,
+        '外观主题',
+        (ctx) => _ThemeCard(
+          settings: ctx.read<SettingsProvider>(),
+          embedded: true,
+        ),
+        icon: Icons.palette_outlined,
+        maxWidth: 820,
+      ),
       ),
       _SettingTile(
         icon: Icons.rule_rounded,
@@ -82,7 +99,15 @@ class SettingsPage extends StatelessWidget {
         unit: '分',
         caption: '及格 ${provider.analyses.where((a) => a.average >= provider.passingLine).length}'
             '/${provider.analyses.length} 人',
-        onTap: () => _openSheet(context, '及格线设置', _PassingLineCard(provider: provider, embedded: true), icon: Icons.rule_rounded),
+        onTap: () => _openSheet(
+        context,
+        '及格线设置',
+        (ctx) => _PassingLineCard(
+          provider: ctx.read<StudentProvider>(),
+          embedded: true,
+        ),
+        icon: Icons.rule_rounded,
+      ),
       ),
       _SettingTile(
         icon: Icons.info_outline_rounded,
@@ -91,7 +116,15 @@ class SettingsPage extends StatelessWidget {
         value: 'v${AppInfo.version}',
         unit: '',
         caption: '构建号 ${AppInfo.build} · 本地存储 · 不联网',
-        onTap: () => _openSheet(context, '系统信息与隐私', _AboutCard(provider: provider, embedded: true), icon: Icons.info_outline_rounded),
+        onTap: () => _openSheet(
+        context,
+        '系统信息与隐私',
+        (ctx) => _AboutCard(
+          provider: ctx.read<StudentProvider>(),
+          embedded: true,
+        ),
+        icon: Icons.info_outline_rounded,
+      ),
       ),
     ];
 
@@ -137,7 +170,7 @@ class SettingsPage extends StatelessWidget {
   Future<void> _openSheet(
     BuildContext context,
     String title,
-    Widget child, {
+    WidgetBuilder body, {
     IconData? icon,
     double maxWidth = 640,
   }) {
@@ -202,7 +235,15 @@ class SettingsPage extends StatelessWidget {
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(26, 22, 26, 24),
-                  child: child,
+                  // 弹窗内容需要跟随 provider 变化重建，
+                  // 否则滑块、预设按钮点了界面不会刷新
+                  child: Consumer<StudentProvider>(
+                    builder: (sheetContext, _, _) =>
+                        Consumer<SettingsProvider>(
+                          builder: (sheetContext2, _, _) =>
+                              body(sheetContext2),
+                        ),
+                  ),
                 ),
               ),
             ],
@@ -2090,20 +2131,23 @@ class _AboutCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Container(
+              SizedBox(
                 width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
+                height: 20,
+                child: Center(
+                  child: Icon(
+                    Icons.shield_outlined,
+                    size: 18,
+                    color: scheme.primary,
+                  ),
                 ),
-                child: Icon(Icons.shield_outlined, size: 16, color: scheme.primary),
               ),
               const SizedBox(width: 9),
               Text(
                 '数据与隐私',
                 style: TextStyle(
                   fontSize: 15,
+                  height: 1.0,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
                   color: scheme.onSurface,

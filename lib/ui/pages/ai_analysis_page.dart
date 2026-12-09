@@ -1320,6 +1320,7 @@ class _RiskTab extends StatelessWidget {
             icon: Icons.playlist_add_check_circle_outlined,
           ),
           const SizedBox(height: 10),
+          if (fill) const Spacer(),
           _riskActionRow(
             context,
             icon: Icons.warning_amber_rounded,
@@ -1329,6 +1330,7 @@ class _RiskTab extends StatelessWidget {
                 ? '立即介入，优先安排一对一沟通'
                 : '暂无高风险，保持当前节奏',
           ),
+          if (fill) const Spacer(),
           _riskActionRow(
             context,
             icon: Icons.error_outline_rounded,
@@ -1338,6 +1340,7 @@ class _RiskTab extends StatelessWidget {
                 ? '本周优先沟通 ${risky.first.student.name}，持续跟踪变化'
                 : '暂无中风险，继续观察',
           ),
+          if (fill) const Spacer(),
           _riskActionRow(
             context,
             icon: Icons.verified_outlined,
@@ -1396,7 +1399,7 @@ class _RiskTab extends StatelessWidget {
           : values.reduce((a, b) => a + b) / values.length;
     }
 
-    final factorCard = AppCard(
+    Widget buildFactorCard({required bool fill}) => AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1405,7 +1408,7 @@ class _RiskTab extends StatelessWidget {
             subtitle: '预警学生四项因子平均得分',
             icon: Icons.radar_rounded,
           ),
-          const SizedBox(height: 10),
+          if (fill) const Spacer() else const SizedBox(height: 10),
           if (risky.isEmpty)
             const EmptyState(
               icon: Icons.verified_outlined,
@@ -1433,7 +1436,7 @@ class _RiskTab extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 8),
+            if (fill) const Spacer() else const SizedBox(height: 8),
             Text(
               '基于 ${risky.length} 名预警学生 · 分数越高风险越大',
               style: TextStyle(fontSize: 8.5, color: scheme.onSurfaceVariant),
@@ -1453,9 +1456,13 @@ class _RiskTab extends StatelessWidget {
             icon: Icons.rule_rounded,
           ),
           const SizedBox(height: 10),
+          if (fill) const Spacer(),
           _factorWeightRow('平均分水平', '主要', scheme),
+          if (fill) const Spacer(),
           _factorWeightRow('成绩趋势', '重要', scheme),
+          if (fill) const Spacer(),
           _factorWeightRow('不及格占比', '较重要', scheme),
+          if (fill) const Spacer(),
           _factorWeightRow('最低单科', '辅助', scheme),
           if (fill) const Spacer() else const SizedBox(height: 10),
           Text(
@@ -1472,7 +1479,7 @@ class _RiskTab extends StatelessWidget {
       ),
     );
 
-    final donutCard = AppCard(
+    Widget buildDonutCard({required bool fill}) => AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1481,7 +1488,7 @@ class _RiskTab extends StatelessWidget {
             subtitle: '高 / 中 / 低风险人数',
             icon: Icons.donut_small_rounded,
           ),
-          const SizedBox(height: 10),
+          if (fill) const Spacer() else const SizedBox(height: 10),
           LayoutBuilder(
             builder: (context, constraints) {
               final total = provider.analyses.length;
@@ -1572,6 +1579,7 @@ class _RiskTab extends StatelessWidget {
               );
             },
           ),
+          if (fill) const Spacer(),
         ],
       ),
     );
@@ -1612,50 +1620,46 @@ class _RiskTab extends StatelessWidget {
                     const SizedBox(height: 14),
                     buildModelCard(fill: false),
                     const SizedBox(height: 14),
-                    donutCard,
+                    buildDonutCard(fill: false),
                     const SizedBox(height: 14),
-                    factorCard,
+                    buildFactorCard(fill: false),
                   ],
                 );
               }
-              // 两列首张卡片内容长度不同，直接并排会出现上下边缘不齐；
-              // 用 IntrinsicHeight + stretch 让「预警处置建议」与「预警判定规则」
-              // 取二者较高的高度，顶边与底边严格对齐。
-              return Column(
+              // 宽屏统一卡片高度：右列「预警判定规则 / 风险等级分布 / 风险因子分布」
+              // 三张卡与左侧「预警处置建议」完全等高，卡片内部用 Spacer 均匀分布内容，
+              // 顶边、底边与内容节奏全部对齐。
+              const double wideCardHeight = 256;
+              Widget fixedHeight(Widget card) => SizedBox(
+                height: wideCardHeight,
+                width: double.infinity,
+                child: card,
+              );
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  Expanded(
+                    flex: 3,
+                    child: Column(
                       children: [
-                        Expanded(
-                          flex: 3,
-                          child: buildInterventionCard(fill: true),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          flex: 2,
-                          child: buildModelCard(fill: true),
-                        ),
+                        fixedHeight(buildInterventionCard(fill: true)),
+                        const SizedBox(height: 16),
+                        riskListCard,
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 3, child: riskListCard),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        flex: 2,
-                        child: Column(
-                          children: [
-                            donutCard,
-                            const SizedBox(height: 16),
-                            factorCard,
-                          ],
-                        ),
-                      ),
-                    ],
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      children: [
+                        fixedHeight(buildModelCard(fill: true)),
+                        const SizedBox(height: 16),
+                        fixedHeight(buildDonutCard(fill: true)),
+                        const SizedBox(height: 16),
+                        fixedHeight(buildFactorCard(fill: true)),
+                      ],
+                    ),
                   ),
                 ],
               );

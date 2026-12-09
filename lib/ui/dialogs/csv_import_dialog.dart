@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -222,7 +223,12 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
     final scheme = Theme.of(context).colorScheme;
     final size = MediaQuery.sizeOf(context);
     final width = (size.width * 0.74).clamp(640.0, 820.0);
-    final height = (size.height * 0.86).clamp(540.0, 760.0);
+    // 高度跟着预览行数长：行少时不留大片空白，行多时到上限再滚动
+    final rowCount = _parsed?.rows.length ?? 0;
+    final height = math
+        .min(size.height * 0.92, 600.0 + rowCount * 40)
+        .clamp(560.0, 800.0)
+        .toDouble();
     return AppDialogFrame(
       // 导入过程中禁止返回键关闭，避免事务执行到一半被中断
       canPop: !_importing,
@@ -242,7 +248,11 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
           else if (_files.isEmpty)
             EmptyState(
               icon: Icons.file_open_outlined,
-              title: '还没有可导入的 CSV 成绩单',
+              title: switch (widget.filter) {
+                ImportFileFilter.csv => '还没有可导入的 CSV 成绩单',
+                ImportFileFilter.xlsx => '还没有可导入的 Excel 成绩单',
+                ImportFileFilter.all => '还没有可导入的成绩单',
+              },
               message: switch (widget.filter) {
                 ImportFileFilter.csv =>
                   '导出目录里还没有 .csv 成绩单，可点「选择文件…」从别处挑选。',
@@ -317,9 +327,13 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '从 CSV / Excel 导入成绩',
-                  style: TextStyle(
+                Text(
+                  switch (widget.filter) {
+                    ImportFileFilter.csv => '从 CSV 导入成绩',
+                    ImportFileFilter.xlsx => '从 Excel 导入成绩',
+                    ImportFileFilter.all => '批量导入成绩',
+                  },
+                  style: const TextStyle(
                     fontSize: 16.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
@@ -327,7 +341,14 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '支持 .csv 与 .xlsx，读取后逐行校验再写入当前考试；已存在的学号可选择覆盖或跳过',
+                  switch (widget.filter) {
+                    ImportFileFilter.csv =>
+                      '只读取 .csv 文件；逐行校验后写入当前考试，已存在的学号可覆盖或跳过',
+                    ImportFileFilter.xlsx =>
+                      '只读取 .xlsx 文件；自动跳过标题行，逐行校验后写入当前考试',
+                    ImportFileFilter.all =>
+                      '支持 .csv 与 .xlsx；逐行校验后写入当前考试，已存在的学号可覆盖或跳过',
+                  },
                   style: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,
@@ -354,9 +375,13 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
           children: [
             Icon(Icons.folder_open_rounded, size: 16, color: scheme.primary),
             const SizedBox(width: 6),
-            const Text(
-              '选择文件',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            Text(
+              switch (widget.filter) {
+                ImportFileFilter.csv => '选择 CSV 文件',
+                ImportFileFilter.xlsx => '选择 Excel 文件',
+                ImportFileFilter.all => '选择文件',
+              },
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
             IconButton(
@@ -789,7 +814,9 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
+      // 必须 min：否则 Row 会撑满整行，三个统计变成三条通栏色带
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,

@@ -417,6 +417,7 @@ class StudentsPageState extends State<StudentsPage> {
                     context,
                     icon: Icons.grid_on_rounded,
                     label: '批量录入',
+                    tooltip: '在表格里逐格敲分数（不需要文件）',
                     showLabel: showLabels,
                     onPressed: () => showScoreGridDialog(context),
                   ),
@@ -550,9 +551,9 @@ class StudentsPageState extends State<StudentsPage> {
             dense: true,
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.library_add_outlined, size: 18),
-            title: Text('批量导入', style: TextStyle(fontSize: 12.5)),
+            title: Text('从文件批量导入', style: TextStyle(fontSize: 12.5)),
             subtitle: Text(
-              '一次导入整班成绩，CSV 与 Excel 都可以',
+              '选一份 CSV / Excel 成绩单，一次导入整班',
               style: TextStyle(fontSize: 11),
             ),
           ),
@@ -639,11 +640,12 @@ class StudentsPageState extends State<StudentsPage> {
     required String label,
     required bool showLabel,
     required VoidCallback onPressed,
+    String? tooltip,
   }) {
     final scheme = Theme.of(context).colorScheme;
     if (!showLabel) {
       return Tooltip(
-        message: label,
+        message: tooltip ?? label,
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),

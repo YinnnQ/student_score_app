@@ -778,31 +778,16 @@ class _TrendTab extends StatelessWidget {
                       ],
                     );
                   }
-                  // 宽屏：三块等分铺满整条，靠间距与字号层级区分，不用分栏线
+                  // 宽屏：三块固定左/中/右，两个 Spacer 等分剩余空间，
+                  // 这样「块与块」的两段空隙完全相同，标签也统一顶对齐。
                   return Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        flex: 4,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: predictedBlock,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: trendBlock,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: confidenceBlock,
-                        ),
-                      ),
+                      predictedBlock,
+                      const Spacer(),
+                      trendBlock,
+                      const Spacer(),
+                      confidenceBlock,
                     ],
                   );
                 },

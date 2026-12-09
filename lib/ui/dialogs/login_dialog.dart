@@ -25,16 +25,7 @@ class _LoginDialogState extends State<_LoginDialog> {
   bool _obscure = true;
   String? _error;
 
-  @override
-  void initState() {
-    super.initState();
-    // 单机离线应用：退出登录后再次打开时直接带入演示账号，
-    // 用户不必回忆或手输账号，点「登录」即可回到系统。
-    _accountCtrl.text = AuthProvider.demoAccount;
-    _passwordCtrl.text = AuthProvider.demoPassword;
-  }
-
-  /// 重新填入演示账号（用户改过输入框时使用）。
+  /// 一键填入演示账号（表单默认为空，由用户主动点击）。
   void _fillDemoAccount() {
     setState(() {
       _accountCtrl.text = AuthProvider.demoAccount;

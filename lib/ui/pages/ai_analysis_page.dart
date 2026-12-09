@@ -1617,31 +1617,38 @@ class _RiskTab extends StatelessWidget {
                   ],
                 );
               }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // 两列首张卡片内容长度不同，直接并排会出现上下边缘不齐；
+              // 用 IntrinsicHeight + stretch 让「预警处置建议」与「预警判定规则」
+              // 取二者较高的高度，顶边与底边严格对齐。
+              return Column(
                 children: [
-                  Expanded(
-                    flex: 3,
-                    child: Column(
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        interventionCard,
-                        const SizedBox(height: 16),
-                        riskListCard,
+                        Expanded(flex: 3, child: interventionCard),
+                        const SizedBox(width: 16),
+                        Expanded(flex: 2, child: modelCard),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      children: [
-                        modelCard,
-                        const SizedBox(height: 16),
-                        donutCard,
-                        const SizedBox(height: 16),
-                        factorCard,
-                      ],
-                    ),
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 3, child: riskListCard),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 2,
+                        child: Column(
+                          children: [
+                            donutCard,
+                            const SizedBox(height: 16),
+                            factorCard,
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               );

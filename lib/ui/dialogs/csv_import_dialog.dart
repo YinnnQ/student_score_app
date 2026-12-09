@@ -5,8 +5,11 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
 import '../../providers/student_provider.dart';
+import 'package:file_selector/file_selector.dart';
+
 import '../../services/csv_import_service.dart';
 import '../../services/xlsx_import_service.dart';
+import '../../services/app_storage.dart';
 import '../../services/export_service.dart';
 import '../../services/file_exchange_service.dart';
 import '../responsive.dart';
@@ -83,6 +86,50 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = '读取文件失败：$e');
+    }
+  }
+
+  /// 用系统文件选择器挑 CSV / Excel；桌面端默认打开本系统的导出目录，
+  /// 这样把演示成绩单放进去后一键即可选中。
+  Future<void> _pickFromSystem() async {
+    try {
+      const typeGroup = XTypeGroup(
+        label: '成绩单（CSV / Excel）',
+        extensions: <String>['csv', 'xlsx'],
+      );
+      final picked = await openFile(
+        acceptedTypeGroups: const [typeGroup],
+        initialDirectory: ExportService.outputDirectory().path,
+        confirmButtonText: '选择',
+      );
+      if (picked == null || !mounted) return;
+      final file = File(picked.path);
+      setState(() {
+        _files = <File>[file, ..._files.where((item) => item.path != file.path)];
+        _error = null;
+      });
+      await _select(file);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = '选择文件失败：$e');
+    }
+  }
+
+  /// 桌面端：直接用资源管理器打开导出目录，方便把演示文件拖进去。
+  Future<void> _openExportFolder() async {
+    try {
+      final dir = ExportService.outputDirectory();
+      await dir.create(recursive: true);
+      if (Platform.isWindows) {
+        await Process.run('explorer.exe', <String>[dir.path]);
+      } else if (Platform.isMacOS) {
+        await Process.run('open', <String>[dir.path]);
+      } else if (Platform.isLinux) {
+        await Process.run('xdg-open', <String>[dir.path]);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = '打开文件夹失败：$e');
     }
   }
 
@@ -285,20 +332,50 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
           ],
         ),
         const SizedBox(height: 6),
-        if (FileExchangeService.canPick) ...[
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: _loadingFiles || _importing ? null : _pickExternalFile,
-              icon: const Icon(Icons.folder_open_rounded, size: 17),
-              label: const Text('从设备选择 CSV / Excel'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, AppBreakpoints.minTapTarget),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _loadingFiles || _importing ? null : _pickFromSystem,
+                icon: const Icon(Icons.folder_open_rounded, size: 17),
+                label: const Text('选择文件…'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppBreakpoints.minTapTarget),
+                  textStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-        ],
+            if (!AppStorage.isMobile) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _loadingFiles || _importing
+                      ? null
+                      : _openExportFolder,
+                  icon: const Icon(Icons.folder_special_outlined, size: 17),
+                  label: const Text('打开示例文件夹'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, AppBreakpoints.minTapTarget),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),

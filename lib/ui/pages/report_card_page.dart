@@ -264,7 +264,7 @@ class ReportCardView extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '打印日期：${_date(DateTime.now())}',
+                  '打印日期：${_dateCn(DateTime.now())}',
                   style: const TextStyle(fontSize: 8.5, color: _muted),
                 ),
               ],
@@ -823,9 +823,13 @@ class ReportCardView extends StatelessWidget {
     return '${time.year}-${two(time.month)}-${two(time.day)}';
   }
 
+  /// 打印日期用中文写法：2026年12月9日（不含前导零）。
+  static String _dateCn(DateTime time) =>
+      '${time.year}年${time.month}月${time.day}日';
+
   static String _dateTime(DateTime time) {
     String two(int value) => value.toString().padLeft(2, '0');
-    return '${_date(time)} ${two(time.hour)}:${two(time.minute)}';
+    return '${_dateCn(time)} ${two(time.hour)}:${two(time.minute)}';
   }
 }
 

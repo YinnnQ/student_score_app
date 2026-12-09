@@ -26,6 +26,24 @@ class _LoginDialogState extends State<_LoginDialog> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    // 单机离线应用：退出登录后再次打开时直接带入演示账号，
+    // 用户不必回忆或手输账号，点「登录」即可回到系统。
+    _accountCtrl.text = AuthProvider.demoAccount;
+    _passwordCtrl.text = AuthProvider.demoPassword;
+  }
+
+  /// 重新填入演示账号（用户改过输入框时使用）。
+  void _fillDemoAccount() {
+    setState(() {
+      _accountCtrl.text = AuthProvider.demoAccount;
+      _passwordCtrl.text = AuthProvider.demoPassword;
+      _error = null;
+    });
+  }
+
+  @override
   void dispose() {
     _accountCtrl.dispose();
     _passwordCtrl.dispose();
@@ -184,14 +202,28 @@ class _LoginDialogState extends State<_LoginDialog> {
         line('班级', AppInfo.className),
         const SizedBox(height: 12),
         SizedBox(
-          height: 40,
-          child: OutlinedButton.icon(
+          height: 34,
+          width: double.infinity,
+          child: FilledButton.icon(
             onPressed: () async {
               await context.read<AuthProvider>().signOut();
               if (context.mounted) Navigator.of(context).pop();
             },
-            icon: const Icon(Icons.logout_rounded, size: 16),
-            label: const Text('退出登录', style: TextStyle(fontSize: 12)),
+            icon: const Icon(Icons.logout_rounded, size: 15),
+            label: const Text(
+              '退出登录',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            style: FilledButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 36),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              backgroundColor: scheme.primary.withValues(alpha: 0.10),
+              foregroundColor: scheme.primary,
+            ),
           ),
         ),
       ],
@@ -251,7 +283,30 @@ class _LoginDialogState extends State<_LoginDialog> {
             style: TextStyle(fontSize: 11, color: scheme.error),
           ),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 38,
+          width: double.infinity,
+          child: FilledButton.tonalIcon(
+            onPressed: _fillDemoAccount,
+            icon: const Icon(Icons.auto_fix_high_rounded, size: 15),
+            label: const Text(
+              '一键填入演示账号',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            style: FilledButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 38),
+              elevation: 0,
+              backgroundColor: scheme.primary.withValues(alpha: 0.10),
+              foregroundColor: scheme.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         SizedBox(
           height: 44,
           child: FilledButton(
@@ -262,29 +317,12 @@ class _LoginDialogState extends State<_LoginDialog> {
             ),
           ),
         ),
-        const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '演示账号 ${AuthProvider.demoAccount} / ${AuthProvider.demoPassword}',
-              style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: 6),
-            TextButton(
-              onPressed: () => setState(() {
-                _accountCtrl.text = AuthProvider.demoAccount;
-                _passwordCtrl.text = AuthProvider.demoPassword;
-                _error = null;
-              }),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, 28),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: const Text('一键填入', style: TextStyle(fontSize: 10.5)),
-            ),
-          ],
+        const SizedBox(height: 10),
+        Center(
+          child: Text(
+            '演示账号 ${AuthProvider.demoAccount} / ${AuthProvider.demoPassword}',
+            style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+          ),
         ),
       ],
     );

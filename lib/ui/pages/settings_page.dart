@@ -473,10 +473,9 @@ class _PassingLineCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
+                      // 行高压到 1.0，再按字形上下不对称补偿：
+                      // 上 3.5 / 下 5.5 → 视觉上下留白相等
+                      padding: const EdgeInsets.fromLTRB(9, 3.5, 9, 5.5),
                       decoration: BoxDecoration(
                         color: palette.gold.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(999),
@@ -485,6 +484,7 @@ class _PassingLineCard extends StatelessWidget {
                         '当前及格线',
                         style: TextStyle(
                           fontSize: 11.5,
+                          height: 1.0,
                           fontWeight: FontWeight.w700,
                           color: palette.gold,
                         ),
@@ -540,29 +540,11 @@ class _PassingLineCard extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   for (final preset in [60.0, 65.0])
-                    ChoiceChip(
-                      label: Text('${preset.toStringAsFixed(0)} 分'),
+                    _presetChip(
+                      context,
+                      label: '${preset.toStringAsFixed(0)} 分',
                       selected: (line - preset).abs() < 0.01,
-                      showCheckmark: false,
-                      labelStyle: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: (line - preset).abs() < 0.01
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                      ),
-                      selectedColor: scheme.primary.withValues(alpha: 0.10),
-                      backgroundColor: Colors.white,
-                      surfaceTintColor: Colors.transparent,
-                      side: BorderSide(
-                        color: (line - preset).abs() < 0.01
-                            ? scheme.primary.withValues(alpha: 0.55)
-                            : scheme.outlineVariant.withValues(alpha: 0.85),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      onSelected: (_) => provider.setPassingLine(preset),
+                      onTap: () => provider.setPassingLine(preset),
                     ),
                 ],
               );
@@ -662,6 +644,48 @@ class _PassingLineCard extends StatelessWidget {
     height: 30,
     color: scheme.outlineVariant.withValues(alpha: 0.6),
   );
+
+  /// 预设分值的胶囊按钮：内边距完全可控，保证四边留白相等。
+  Widget _presetChip(
+    BuildContext context, {
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          // 上下按字形不对称补偿：上 7.5 / 下 9.5 → 视觉相等
+          padding: const EdgeInsets.fromLTRB(16, 7.5, 16, 9.5),
+          decoration: BoxDecoration(
+            color: selected
+                ? scheme.primary.withValues(alpha: 0.10)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.55)
+                  : scheme.outlineVariant.withValues(alpha: 0.85),
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.0,
+              fontWeight: FontWeight.w700,
+              color: selected ? scheme.primary : scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _impactItem(
     BuildContext context,

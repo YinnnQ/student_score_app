@@ -284,19 +284,12 @@ class ReportCardView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 9),
-        Row(
-          children: [
-            Expanded(
-              child: Container(
-                height: 2,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [brandPrimary, brandAccent]),
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Container(width: 34, height: 2, color: brandAccent),
-          ],
+        // 标题下的分隔线：整条连续渐变，不再留断口与独立小色块
+        Container(
+          height: 2,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [brandPrimary, brandAccent]),
+          ),
         ),
       ],
     );

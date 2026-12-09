@@ -777,30 +777,6 @@ class _TrendTab extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         trendBlock,
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.info_outline_rounded,
-                              size: 12,
-                              color: scheme.onSurfaceVariant.withValues(
-                                alpha: 0.72,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                '虚线为预测值，阴影为可能的波动范围 · 参考值，不作为最终成绩',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: scheme.onSurfaceVariant.withValues(
-                                    alpha: 0.78,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     );
                   }

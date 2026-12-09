@@ -2572,7 +2572,6 @@ class _ProfileHero extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
 
     final identity = Row(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
@@ -2604,15 +2603,17 @@ class _ProfileHero extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 18),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
+        Expanded(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+              Wrap(
+                spacing: 10,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     AppInfo.developer,
@@ -2624,7 +2625,6 @@ class _ProfileHero extends StatelessWidget {
                       color: palette.sidebarTitle,
                     ),
                   ),
-                  const SizedBox(width: 10),
                   Container(
                     padding: const EdgeInsets.fromLTRB(9, 3, 9, 3),
                     decoration: BoxDecoration(
@@ -2648,8 +2648,10 @@ class _ProfileHero extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 0,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     AppInfo.college,
@@ -2686,7 +2688,8 @@ class _ProfileHero extends StatelessWidget {
                   color: palette.sidebarMuted,
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

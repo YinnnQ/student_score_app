@@ -78,9 +78,34 @@ class ExportService {
     return _desktopDefault();
   }
 
-  /// 桌面端默认导出目录：Windows 使用“文档\学生成绩管理系统”。
+  /// 可执行文件所在目录（便携演示包的根）。
+  static Directory get executableDirectory =>
+      File(Platform.resolvedExecutable).parent;
+
+  /// 便携模式判定：exe 同级存在「输入示例」或「输出」目录，
+  /// 就认为这份程序是从演示包启动的，读写都落在包内（相对路径）。
+  static bool get portableMode {
+    if (!Platform.isWindows) return false;
+    final base = executableDirectory;
+    return Directory(p.join(base.path, '输入示例')).existsSync() ||
+        Directory(p.join(base.path, '输出')).existsSync();
+  }
+
+  /// 输入示例目录（便携包内 `输入示例`；不存在时退回导出目录）。
+  static Directory inputDirectory() {
+    final candidate = Directory(p.join(executableDirectory.path, '输入示例'));
+    if (candidate.existsSync()) return candidate;
+    return outputDirectory();
+  }
+
+  /// 桌面端默认导出目录：
+  /// 便携包（exe 同级有 `输入示例` / `输出`）→ exe 同级 `输出`；
+  /// 否则退回「文档\学生成绩管理系统」，保持旧行为。
   static Directory _desktopDefault() {
     if (Platform.isWindows) {
+      if (portableMode) {
+        return Directory(p.join(executableDirectory.path, '输出'));
+      }
       final profile = Platform.environment['USERPROFILE'];
       if (profile != null && profile.isNotEmpty) {
         return Directory(p.join(profile, 'Documents', '学生成绩管理系统'));
@@ -419,6 +444,8 @@ class ExportService {
   static Future<List<BackupFileInfo>> listBackupFiles({int limit = 50}) async {
     final dirs = <Directory>{await ensureDirectory()};
     if (!AppStorage.isMobile) {
+      // 便携包：先看 exe 同级「输入示例」，再兼容旧的 export 目录
+      dirs.add(inputDirectory());
       dirs.add(
         Directory(
           p.join(File(Platform.resolvedExecutable).parent.path, 'export'),

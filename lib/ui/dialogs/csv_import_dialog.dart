@@ -129,7 +129,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
       final groups = <XTypeGroup>[typeGroup];
       final picked = await openFile(
         acceptedTypeGroups: groups,
-        initialDirectory: ExportService.outputDirectory().path,
+        initialDirectory: ExportService.inputDirectory().path,
         confirmButtonText: '选择',
       );
       if (picked == null || !mounted) return;
@@ -148,7 +148,8 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
   /// 桌面端：直接用资源管理器打开导出目录，方便把演示文件拖进去。
   Future<void> _openExportFolder() async {
     try {
-      final dir = ExportService.outputDirectory();
+      // 便携包优先打开「输入示例」，没有则打开输出目录
+      final dir = ExportService.inputDirectory();
       await dir.create(recursive: true);
       if (Platform.isWindows) {
         await Process.run('explorer.exe', <String>[dir.path]);

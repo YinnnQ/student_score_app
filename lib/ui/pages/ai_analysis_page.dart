@@ -650,7 +650,7 @@ class _TrendTab extends StatelessWidget {
           Text(
             classTrend.predicted.toStringAsFixed(1),
             style: TextStyle(
-              fontSize: 38,
+              fontSize: 40,
               height: 1.0,
               fontWeight: FontWeight.w800,
               color: scheme.primary,
@@ -659,7 +659,11 @@ class _TrendTab extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             '分',
-            style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface.withValues(alpha: 0.72),
+            ),
           ),
         ],
       ),
@@ -675,12 +679,12 @@ class _TrendTab extends StatelessWidget {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.verified_rounded, size: 19, color: confidenceColor),
-          const SizedBox(width: 6),
+          Icon(Icons.verified_rounded, size: 21, color: confidenceColor),
+          const SizedBox(width: 7),
           Text(
             trendConfidenceLabel(classTrend.r2),
             style: TextStyle(
-              fontSize: 19,
+              fontSize: 22,
               fontWeight: FontWeight.w800,
               color: confidenceColor,
             ),
@@ -703,7 +707,7 @@ class _TrendTab extends StatelessWidget {
           if (hasTrendData) ...[
             const SizedBox(height: 18),
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -781,7 +785,7 @@ class _TrendTab extends StatelessWidget {
                   // 宽屏：三块固定左/中/右，两个 Spacer 等分剩余空间，
                   // 这样「块与块」的两段空隙完全相同，标签也统一顶对齐。
                   return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       predictedBlock,
                       const Spacer(),
@@ -934,9 +938,9 @@ class _TrendTab extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 12.5,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
-            color: scheme.onSurfaceVariant,
+            color: scheme.onSurface,
           ),
         ),
         const SizedBox(height: 4),

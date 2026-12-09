@@ -105,9 +105,11 @@ class StudentsPageState extends State<StudentsPage> {
     _searchFocus.requestFocus();
   }
 
-  Future<void> _export(StudentProvider provider) async {
+  Future<void> _export(StudentProvider provider, {bool excel = true}) async {
     try {
-      final path = await provider.exportCsv();
+      final path = excel
+          ? await provider.exportXlsx()
+          : await provider.exportCsv();
       if (!mounted) return;
       final canShare = FileExchangeService.canShare;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -117,7 +119,8 @@ class StudentsPageState extends State<StudentsPage> {
           action: canShare
               ? SnackBarAction(
                   label: '分享',
-                  onPressed: () => _shareFile(path, '学生成绩单 CSV'),
+                  onPressed: () =>
+                      _shareFile(path, excel ? '学生成绩单 Excel' : '学生成绩单 CSV'),
                 )
               : SnackBarAction(
                   label: '打开文件夹',
@@ -406,12 +409,11 @@ class StudentsPageState extends State<StudentsPage> {
                     iconOnly: !showLabels,
                   ),
                   const SizedBox(width: 8),
-                  _toolbarAction(
+                  _exportMenu(
                     context,
-                    icon: Icons.file_download_rounded,
-                    label: '导出成绩单',
                     showLabel: showLabels,
-                    onPressed: () => _export(provider),
+                    onExcel: () => _export(provider),
+                    onCsv: () => _export(provider, excel: false),
                   ),
                   const SizedBox(width: 8),
                   _toolbarAction(
@@ -461,6 +463,99 @@ class StudentsPageState extends State<StudentsPage> {
           );
         },
       ),
+    );
+  }
+
+  /// 导出菜单：Excel（默认，列宽合适不会被截断）与 CSV 两种格式。
+  Widget _exportMenu(
+    BuildContext context, {
+    required bool showLabel,
+    required VoidCallback onExcel,
+    required VoidCallback onCsv,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return PopupMenuButton<String>(
+      tooltip: '导出成绩单',
+      position: PopupMenuPosition.under,
+      onSelected: (value) {
+        if (value == 'xlsx') onExcel();
+        if (value == 'csv') onCsv();
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: 'xlsx',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.table_view_rounded, size: 18),
+            title: Text('导出为 Excel（.xlsx）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('列宽已适配，打开即完整显示', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'csv',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.description_outlined, size: 18),
+            title: Text('导出为 CSV（.csv）', style: TextStyle(fontSize: 12.5)),
+            subtitle: Text('通用文本格式，Excel 可直接打开', style: TextStyle(fontSize: 11)),
+          ),
+        ),
+      ],
+      child: showLabel
+          ? Container(
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.7),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.file_download_rounded,
+                    size: 17,
+                    color: scheme.onSurface,
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    '导出成绩单',
+                    style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFallback,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: scheme.onSurface,
+                  ),
+                ],
+              ),
+            )
+          : Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.72),
+                ),
+              ),
+              child: Icon(
+                Icons.file_download_rounded,
+                size: 17,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
     );
   }
 

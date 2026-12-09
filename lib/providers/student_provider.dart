@@ -911,6 +911,16 @@ class StudentProvider extends ChangeNotifier {
   // 数据导入导出与维护
   // ---------------------------------------------------------------------------
 
+  Future<String> exportXlsx() {
+    return ExportService.exportXlsx(
+      analyses: _analyses,
+      courses: _courses,
+      exams: _exams,
+      currentExam: currentExam,
+      className: _selectedClassName,
+    );
+  }
+
   Future<String> exportCsv() {
     return ExportService.exportCsv(
       analyses: _analyses,

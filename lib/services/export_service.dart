@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../models/analysis.dart';
 import '../models/entities.dart';
 import 'app_storage.dart';
+import 'xlsx_writer.dart';
 
 /// 备份文件的轻量元信息：备份中心列表与恢复前预览共用。
 class BackupFileInfo {
@@ -208,6 +209,115 @@ class ExportService {
     );
     buffer.writeln('统计口径,空白成绩表示未录入；平均分只统计已录入课程，学分加权平均按课程学分加权');
     return buffer.toString();
+  }
+
+  /// 与 [buildCsv] 完全同源的行数据，供 Excel 导出复用，保证两种格式内容一致。
+  static ({List<List<String>> rows, List<double> widths}) buildTable({
+    required List<StudentAnalysis> analyses,
+    required List<Course> courses,
+    required List<Exam> exams,
+    Exam? currentExam,
+  }) {
+    final header = <String>[
+      '排名',
+      '学号',
+      '姓名',
+      '年龄',
+      '班级',
+      ...courses.map((c) => '${c.name}(学分${c.credit.toStringAsFixed(1)})'),
+      '平均分',
+      '学分加权平均分',
+      '等级',
+      '是否及格',
+      '不及格门数',
+      '预警等级',
+      '趋势',
+      '预测下次均分',
+    ];
+    final rows = <List<String>>[header];
+    for (final item in analyses) {
+      rows.add(<String>[
+        '${item.rank}',
+        item.student.studentNo,
+        item.student.name,
+        '${item.student.age}',
+        item.student.className,
+        ...courses.map((c) {
+          final score = item.currentScores[c.id];
+          return score == null ? '' : score.toStringAsFixed(1);
+        }),
+        item.average.toStringAsFixed(2),
+        item.weightedAverage.toStringAsFixed(2),
+        item.grade,
+        item.passed ? '是' : '否',
+        '${item.failCount}',
+        _riskLabel(item.risk.level),
+        item.trend.label,
+        item.trend.predicted.toStringAsFixed(2),
+      ]);
+    }
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final selectedExam =
+        currentExam ??
+        (exams.isEmpty
+            ? null
+            : ([...exams]..sort((a, b) => a.seq.compareTo(b.seq))).last);
+    rows.add(const <String>[]);
+    rows.add(<String>[
+      '导出时间',
+      '${now.year}年${now.month}月${now.day}日 ${two(now.hour)}:${two(now.minute)}',
+    ]);
+    rows.add(<String>['考试场次', selectedExam?.name ?? '']);
+    rows.add(<String>['统计口径', '空白成绩表示未录入；平均分只统计已录入课程，学分加权平均按课程学分加权']);
+
+    final widths = <double>[
+      6, // 排名
+      18, // 学号（14 位数字，留足宽度）
+      12, // 姓名
+      7, // 年龄
+      20, // 班级
+      ...courses.map((c) => (c.name.length * 2 + 8).toDouble()),
+      10, 12, 7, 8, 9, 10, 12, 12,
+    ];
+    return (rows: rows, widths: widths);
+  }
+
+  /// 导出成绩单 Excel（.xlsx），带列宽与冻结表头，打开即完整显示。
+  static Future<String> exportXlsx({
+    required List<StudentAnalysis> analyses,
+    required List<Course> courses,
+    required List<Exam> exams,
+    Exam? currentExam,
+    String? className,
+  }) async {
+    final dir = await ensureDirectory();
+    final classPart = _filePart(className ?? '');
+    final examPart = _filePart(currentExam?.name ?? '');
+    final prefix = [
+      if (classPart.isNotEmpty) classPart,
+      if (examPart.isNotEmpty) examPart,
+      '考试成绩单',
+    ].join('_');
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final name =
+        '${prefix}_${now.year}${two(now.month)}${two(now.day)}_'
+        '${two(now.hour)}${two(now.minute)}${two(now.second)}.xlsx';
+    final table = buildTable(
+      analyses: analyses,
+      courses: courses,
+      exams: exams,
+      currentExam: currentExam,
+    );
+    final bytes = XlsxWriter.build(
+      rows: table.rows,
+      columnWidths: table.widths,
+      sheetName: '成绩单',
+    );
+    final file = File(p.join(dir.path, name));
+    await file.writeAsBytes(bytes, flush: true);
+    return file.path;
   }
 
   static String _riskLabel(int level) {

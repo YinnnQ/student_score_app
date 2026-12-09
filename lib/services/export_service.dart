@@ -381,6 +381,12 @@ class ExportService {
   /// 列出导出目录（含桌面端历史回退目录）中的 CSV 成绩单，按路径倒序。
   ///
   /// 移动端只扫描应用私有导出目录，避免访问其它目录触发权限问题。
+  /// 可导入的成绩单：CSV 与 Excel（.xlsx）。
+  static bool _isImportablePath(String path) {
+    final lower = path.toLowerCase();
+    return lower.endsWith('.csv') || lower.endsWith('.xlsx');
+  }
+
   static Future<List<File>> listCsvFiles() async {
     final dirs = <Directory>{await ensureDirectory()};
     if (!AppStorage.isMobile) {
@@ -396,7 +402,7 @@ class ExportService {
       try {
         if (!await dir.exists()) continue;
         await for (final entity in dir.list()) {
-          if (entity is File && entity.path.toLowerCase().endsWith('.csv')) {
+          if (entity is File && _isImportablePath(entity.path)) {
             files.add(entity);
           }
         }

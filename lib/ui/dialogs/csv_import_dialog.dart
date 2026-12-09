@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
 import '../../providers/student_provider.dart';
 import '../../services/csv_import_service.dart';
+import '../../services/xlsx_import_service.dart';
 import '../../services/export_service.dart';
 import '../../services/file_exchange_service.dart';
 import '../responsive.dart';
@@ -65,7 +66,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
       _error = null;
     });
     try {
-      final content = await file.readAsString();
+      final content = await _readContent(file);
       final parsed = CsvImportService.parse(content, provider.courses);
       var existing = 0;
       // 与写库判重口径保持一致：按 students 表的学号判断，而不是当前考试有成绩的人。
@@ -104,6 +105,13 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
     }
   }
 
+  /// 统一读取：Excel（.xlsx）先转成等价 CSV，其它按文本读取。
+  Future<String> _readContent(File file) {
+    return file.path.toLowerCase().endsWith('.xlsx')
+        ? XlsxImportService.toCsvText(file)
+        : file.readAsString();
+  }
+
   Future<void> _import() async {
     final parsed = _parsed;
     final file = _selected;
@@ -111,7 +119,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
     final provider = context.read<StudentProvider>();
     setState(() => _importing = true);
     try {
-      final content = await file.readAsString();
+      final content = await _readContent(file);
       final result = await provider.importCsv(
         content: content,
         overwrite: _overwrite,
@@ -227,7 +235,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '从 CSV 导入成绩',
+                  '从 CSV / Excel 导入成绩',
                   style: TextStyle(
                     fontSize: 16.5,
                     fontWeight: FontWeight.w800,
@@ -236,7 +244,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '读取导出目录或从设备选择的成绩单，逐行校验后写入当前考试；已存在的学号可选择覆盖或跳过',
+                  '支持 .csv 与 .xlsx，读取后逐行校验再写入当前考试；已存在的学号可选择覆盖或跳过',
                   style: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,
@@ -283,7 +291,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
             child: OutlinedButton.icon(
               onPressed: _loadingFiles || _importing ? null : _pickExternalFile,
               icon: const Icon(Icons.folder_open_rounded, size: 17),
-              label: const Text('从设备选择 CSV'),
+              label: const Text('从设备选择 CSV / Excel'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, AppBreakpoints.minTapTarget),
               ),
@@ -337,6 +345,37 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        Builder(
+                          builder: (context) {
+                            final isExcel = file.path
+                                .toLowerCase()
+                                .endsWith('.xlsx');
+                            final accent = isExcel
+                                ? context.palette.gold
+                                : scheme.primary;
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: accent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: Text(
+                                isExcel ? 'XLSX' : 'CSV',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.3,
+                                  color: accent,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 8),
                         Text(
                           '${(file.lengthSync() / 1024).toStringAsFixed(1)} KB',
                           style: TextStyle(

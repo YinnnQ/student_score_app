@@ -113,8 +113,6 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
               _buildHeader(context, provider, scheme),
               // 与标签页内容的上内边距保持一致（20），卡片之间纵向间距才相等
               const SizedBox(height: 16),
-              // 三段式切换：左右两项贴到最边，中间项居中；
-              // 选中态用主色胶囊，未选中用深墨色（不用灰），层次更清楚
               Container(
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardTheme.color,
@@ -130,42 +128,69 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 5,
-                ),
-                child: AnimatedBuilder(
-                  animation: _tabController,
-                  builder: (context, _) => Row(
-                    children: [
-                      _tabChip(
-                        context,
-                        scheme,
-                        index: 0,
-                        icon: Icons.show_chart_rounded,
-                        label: '成绩趋势预测',
-                        compact: compact,
-                      ),
-                      const Spacer(),
-                      _tabChip(
-                        context,
-                        scheme,
-                        index: 1,
-                        icon: Icons.health_and_safety_outlined,
-                        label: '学业预警',
-                        compact: compact,
-                      ),
-                      const Spacer(),
-                      _tabChip(
-                        context,
-                        scheme,
-                        index: 2,
-                        icon: Icons.track_changes_rounded,
-                        label: '短板诊断',
-                        compact: compact,
+                padding: const EdgeInsets.all(4),
+                child: TabBar(
+                  controller: _tabController,
+                  // 三个标签始终等分整行，避免窄屏右侧留下大块空白；
+                  // 极窄屏由标签内部的 FittedBox 等比缩放。
+                  isScrollable: false,
+                  tabAlignment: TabAlignment.fill,
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicator: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: scheme.primary.withValues(alpha: 0.18),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: scheme.primary.withValues(alpha: 0.06),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
+                  labelColor: scheme.primary,
+                  unselectedLabelColor: scheme.onSurfaceVariant,
+                  labelStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  labelPadding: EdgeInsets.symmetric(
+                    horizontal: compact ? 4 : 0,
+                  ),
+                  onTap: _prefetchTab,
+                  tabs: [
+                    Tab(
+                      height: 42,
+                      child: _tabLabel(
+                        Icons.show_chart_rounded,
+                        '成绩趋势预测',
+                        compact,
+                      ),
+                    ),
+                    Tab(
+                      height: 42,
+                      child: _tabLabel(
+                        Icons.health_and_safety_outlined,
+                        '学业预警',
+                        compact,
+                      ),
+                    ),
+                    Tab(
+                      height: 42,
+                      child: _tabLabel(
+                        Icons.track_changes_rounded,
+                        '短板诊断',
+                        compact,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -200,63 +225,6 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
       );
     }
     return content;
-  }
-
-  /// 单个切换胶囊：选中为主色浅底 + 主色文字，未选中为透明底 + 深墨文字。
-  Widget _tabChip(
-    BuildContext context,
-    ColorScheme scheme, {
-    required int index,
-    required IconData icon,
-    required String label,
-    required bool compact,
-  }) {
-    final selected = _tabController.index == index;
-    final fg = selected ? scheme.primary : scheme.onSurface;
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: () {
-        _prefetchTab(index);
-        _tabController.animateTo(index);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 12 : 18,
-          vertical: 9,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? scheme.primary.withValues(alpha: 0.11)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected
-                ? scheme.primary.withValues(alpha: 0.18)
-                : Colors.transparent,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: fg),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(
-                fontFamily: AppTheme.fontFamily,
-                fontFamilyFallback: AppTheme.fontFallback,
-                fontSize: compact ? 11.5 : 12.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                color: fg,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _tabLabel(IconData icon, String label, bool compact) {

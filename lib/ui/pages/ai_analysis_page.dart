@@ -313,15 +313,15 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
     final warningCount =
         provider.riskSummary.high + provider.riskSummary.middle;
     final icon = Container(
-      width: compact ? 48 : 54,
-      height: compact ? 48 : 54,
+      width: compact ? 42 : 54,
+      height: compact ? 42 : 54,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: palette.brandGradient,
         ),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(compact ? 12 : 15),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.16)
@@ -340,15 +340,12 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
       child: Icon(
         Icons.auto_awesome_rounded,
         color: Colors.white,
-        size: compact ? 24 : 27,
+        size: compact ? 21 : 27,
       ),
     );
-    final texts = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final chipsRow = Row(
       children: [
-        Row(
-          children: [
-            Container(
+        Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: chipColor,
@@ -371,44 +368,50 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                '3 个分析角度 · 全本地计算',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: bodyColor.withValues(alpha: 0.84),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            '3 个分析角度 · 全本地计算',
+            style: TextStyle(
+              fontSize: 10,
+              color: bodyColor.withValues(alpha: 0.84),
             ),
-          ],
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
+      ],
+    );
+    final titleText = Text(
+      '让数据自己说话，让每一次干预更有依据',
+      style: TextStyle(
+        fontSize: compact ? 15.5 : 19.5,
+        fontWeight: FontWeight.w800,
+        color: titleColor,
+        letterSpacing: -0.35,
+        height: compact ? 1.25 : 1.0,
+      ),
+    );
+    final descText = Text(
+      '看趋势、找风险、补短板，三个角度帮你看懂班级成绩，'
+      '全部数据只在本机完成计算。',
+      style: TextStyle(
+        fontSize: compact ? 10.5 : 11.5,
+        color: bodyColor,
+        height: 1.2,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        chipsRow,
         // 实测校准：胶囊底→标题 与 标题→正文 的墨迹空隙相等
         const SizedBox(height: 5),
-        Text(
-          '让数据自己说话，让每一次干预更有依据',
-          style: TextStyle(
-            fontSize: compact ? 17 : 19.5,
-            fontWeight: FontWeight.w800,
-            color: titleColor,
-            letterSpacing: -0.35,
-            height: 1.0,
-          ),
-        ),
+        titleText,
         const SizedBox(height: 8),
-        Text(
-          '看趋势、找风险、补短板，三个角度帮你看懂班级成绩，'
-          '全部数据只在本机完成计算。',
-          style: TextStyle(
-            fontSize: compact ? 10.5 : 11.5,
-            color: bodyColor,
-            height: 1.2,
-          ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        descText,
       ],
     );
     final numbers = Container(
@@ -584,15 +587,23 @@ class AiAnalysisPageState extends State<AiAnalysisPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           icon,
-                          const SizedBox(width: 11),
-                          Expanded(child: texts),
+                          const SizedBox(width: 10),
+                          Expanded(child: chipsRow),
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      // 标题与正文占满整宽，避免被左侧图标挤成窄栏
+                      titleText,
+                      const SizedBox(height: 6),
+                      descText,
                       const SizedBox(height: 12),
-                      numbers,
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: numbers,
+                      ),
                     ],
                   )
                 : Row(

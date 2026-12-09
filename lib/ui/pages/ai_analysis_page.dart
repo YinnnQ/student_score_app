@@ -1310,7 +1310,7 @@ class _RiskTab extends StatelessWidget {
       ),
     );
 
-    final interventionCard = AppCard(
+    Widget buildInterventionCard({required bool fill}) => AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1345,7 +1345,8 @@ class _RiskTab extends StatelessWidget {
             title: '低风险 · ${provider.riskSummary.low} 人',
             detail: '保持观察，鼓励优势科目继续提升',
           ),
-          const SizedBox(height: 8),
+          // 宽屏与右卡等高时，把占比进度块压到卡片底部，避免底部留白
+          if (fill) const Spacer() else const SizedBox(height: 8),
           Row(
             children: [
               Text(
@@ -1442,7 +1443,7 @@ class _RiskTab extends StatelessWidget {
       ),
     );
 
-    final modelCard = AppCard(
+    Widget buildModelCard({required bool fill}) => AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1456,7 +1457,7 @@ class _RiskTab extends StatelessWidget {
           _factorWeightRow('成绩趋势', '重要', scheme),
           _factorWeightRow('不及格占比', '较重要', scheme),
           _factorWeightRow('最低单科', '辅助', scheme),
-          const SizedBox(height: 10),
+          if (fill) const Spacer() else const SizedBox(height: 10),
           Text(
             '关注分越高，越需要优先沟通和帮助：70 分以上为高风险，'
             '30～69 分为中风险，30 分以下为低风险。'
@@ -1605,11 +1606,11 @@ class _RiskTab extends StatelessWidget {
               if (constraints.maxWidth < 900) {
                 return Column(
                   children: [
-                    interventionCard,
+                    buildInterventionCard(fill: false),
                     const SizedBox(height: 14),
                     riskListCard,
                     const SizedBox(height: 14),
-                    modelCard,
+                    buildModelCard(fill: false),
                     const SizedBox(height: 14),
                     donutCard,
                     const SizedBox(height: 14),
@@ -1626,9 +1627,15 @@ class _RiskTab extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(flex: 3, child: interventionCard),
+                        Expanded(
+                          flex: 3,
+                          child: buildInterventionCard(fill: true),
+                        ),
                         const SizedBox(width: 16),
-                        Expanded(flex: 2, child: modelCard),
+                        Expanded(
+                          flex: 2,
+                          child: buildModelCard(fill: true),
+                        ),
                       ],
                     ),
                   ),

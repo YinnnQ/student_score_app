@@ -646,13 +646,12 @@ class StudentsPageState extends State<StudentsPage> {
     );
   }
 
-  /// 工具栏按钮的统一外壳：128×42。
+  /// 工具栏按钮的统一外壳。
   ///
-  /// 内部采用「定宽标签 + 预留箭头位」：
-  ///   图标 17 + 7 + 标签框 56 + 4 + 箭头位 15 = 99，
-  /// 再在 128 里居中，左右各 14.5。
-  /// 四个按钮结构完全一样，因此左右边距、图标与文字的间距逐像素相同，
-  /// 不会因为「按排名」比「导入成绩」少一个字而左右错位。
+  /// 不再强求四个按钮等宽：宽度由内容自然撑开，
+  /// 但内部节奏由同一组常量约束——
+  ///   左内边距 14 · 图标 17 · 图标与文字 7 · 文字 13/700 · 文字与箭头 4 · 箭头 15 · 右内边距 14。
+  /// 三个字的「按排名」自然比四个字的「导入成绩」窄，读起来才不空。
   Widget _toolbarShell({
     required BuildContext context,
     required IconData icon,
@@ -684,8 +683,8 @@ class StudentsPageState extends State<StudentsPage> {
       );
     }
     return Container(
-      width: _toolbarButtonWidth,
       height: _toolbarButtonHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: filled
             ? scheme.primary
@@ -698,39 +697,30 @@ class StudentsPageState extends State<StudentsPage> {
               ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 17, color: fg),
           const SizedBox(width: 7),
-          SizedBox(
-            width: 56,
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppTheme.fontFamily,
-                fontFamilyFallback: AppTheme.fontFallback,
-                fontSize: 13,
-                height: 1.0,
-                fontWeight: FontWeight.w700,
-                color: fg,
-              ),
+          Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFallback,
+              fontSize: 13,
+              height: 1.0,
+              fontWeight: FontWeight.w700,
+              color: fg,
             ),
           ),
-          const SizedBox(width: 4),
-          // 箭头位固定 15，即使没有箭头也占位，保证四个按钮内部完全对齐
-          SizedBox(
-            width: 15,
-            child: showChevron
-                ? Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 15,
-                    color: filled ? scheme.onPrimary : scheme.onSurfaceVariant,
-                  )
-                : null,
-          ),
+          if (showChevron) ...[
+            const SizedBox(width: 4),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 15,
+              color: filled ? scheme.onPrimary : scheme.onSurfaceVariant,
+            ),
+          ],
         ],
       ),
     );

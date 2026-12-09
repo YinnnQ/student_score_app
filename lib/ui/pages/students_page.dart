@@ -56,9 +56,6 @@ class StudentsPage extends StatefulWidget {
   State<StudentsPage> createState() => StudentsPageState();
 }
 
-/// 工具栏四个按钮的统一宽度：同高同宽，视觉上像一排等宽键。
-const double _toolbarButtonWidth = 128.0;
-
 class StudentsPageState extends State<StudentsPage> {
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
@@ -405,32 +402,44 @@ class StudentsPageState extends State<StudentsPage> {
                     ),
                   ),
                   const Spacer(),
-                  if (showLabels) ...[
-                    _sortCard(context, provider, scheme),
-                    const SizedBox(width: 8),
-                    _importCard(context, scheme),
-                    const SizedBox(width: 8),
-                    _exportCard(context, scheme, provider),
-                    const SizedBox(width: 8),
-                    _newStudentCard(context, scheme),
-                  ] else ...[
-                    _sortButton(
-                      context,
-                      provider,
-                      scheme,
-                      height: 42,
-                      iconOnly: true,
-                    ),
-                    const SizedBox(width: 8),
-                    _importMenu(context, showLabel: false),
-                    const SizedBox(width: 8),
-                    _exportMenu(
-                      context,
-                      showLabel: false,
-                      onExcel: () => _export(provider),
-                      onCsv: () => _export(provider, excel: false),
-                    ),
-                    const SizedBox(width: 8),
+                  _sortButton(
+                    context,
+                    provider,
+                    scheme,
+                    height: 42,
+                    iconOnly: !showLabels,
+                  ),
+                  const SizedBox(width: 8),
+                  // 导入成绩：批量录入（手敲）、Excel 导入、CSV 导入都收在这里
+                  _importMenu(context, showLabel: showLabels),
+                  const SizedBox(width: 8),
+                  _exportMenu(
+                    context,
+                    showLabel: showLabels,
+                    onExcel: () => _export(provider),
+                    onCsv: () => _export(provider, excel: false),
+                  ),
+                  const SizedBox(width: 8),
+                  if (showLabels)
+                    FilledButton.icon(
+                      onPressed: () => showStudentForm(context),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 42),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        textStyle: const TextStyle(
+                          fontFamily: AppTheme.fontFamily,
+                          fontFamilyFallback: AppTheme.fontFallback,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 17),
+                      label: const Text('新增学生'),
+                    )
+                  else
                     Tooltip(
                       message: '新增学生',
                       child: FilledButton(
@@ -442,7 +451,6 @@ class StudentsPageState extends State<StudentsPage> {
                         child: const Icon(Icons.add_rounded, size: 20),
                       ),
                     ),
-                  ],
                 ],
               ),
               const SizedBox(height: 9),
@@ -450,251 +458,6 @@ class StudentsPageState extends State<StudentsPage> {
             ],
           );
         },
-      ),
-    );
-  }
-
-  /// 工具栏卡片：图标砖 + 单行文字，128×42。
-  ///
-  /// 普通操作卡用「白底 + 细描边」，只让图标砖带一点主色；
-  /// 主操作（新增学生）用实心主色，形成唯一的重心。
-  /// 这样一排里不会出现四块彩色底，视觉更安静。
-  Widget _toolbarCard({
-    required BuildContext context,
-    required IconData icon,
-    required String label,
-    bool chevron = false,
-    bool emphasized = false,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    final fg = emphasized ? scheme.onPrimary : scheme.onSurface;
-    return Container(
-      width: 128,
-      height: 42,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
-      decoration: BoxDecoration(
-        color: emphasized ? scheme.primary : Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(12),
-        border: emphasized
-            ? null
-            : Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.7),
-              ),
-        boxShadow: emphasized
-            ? [
-                BoxShadow(
-                  color: scheme.primary.withValues(alpha: 0.28),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              color: emphasized
-                  ? Colors.white.withValues(alpha: 0.20)
-                  : scheme.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              size: 15,
-              color: emphasized ? scheme.onPrimary : scheme.primary,
-            ),
-          ),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.0,
-                      fontWeight: FontWeight.w700,
-                      color: fg,
-                    ),
-                  ),
-                ),
-                if (chevron)
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 14,
-                    color: emphasized
-                        ? scheme.onPrimary.withValues(alpha: 0.85)
-                        : scheme.onSurfaceVariant,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sortCard(
-    BuildContext context,
-    StudentProvider provider,
-    ColorScheme scheme,
-  ) {
-    return PopupMenuButton<SortMode>(
-      tooltip: '排序方式：${provider.sort.label}',
-      onSelected: provider.setSort,
-      position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      itemBuilder: (context) => [
-        for (final mode in SortMode.values)
-          PopupMenuItem(
-            value: mode,
-            child: Row(
-              children: [
-                Icon(
-                  mode == provider.sort
-                      ? Icons.check_rounded
-                      : Icons.drag_handle_rounded,
-                  size: 15,
-                  color: mode == provider.sort
-                      ? scheme.primary
-                      : scheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Text(mode.label, style: const TextStyle(fontSize: 12.5)),
-              ],
-            ),
-          ),
-      ],
-      child: _toolbarCard(
-        context: context,
-        icon: Icons.sort_rounded,
-        label: provider.sort.label,
-        chevron: true,
-      ),
-    );
-  }
-
-  Widget _importCard(BuildContext context, ColorScheme scheme) {
-    return PopupMenuButton<String>(
-      tooltip: '导入成绩',
-      position: PopupMenuPosition.under,
-      onSelected: (value) {
-        switch (value) {
-          case 'grid':
-            showScoreGridDialog(context);
-          case 'xlsx':
-            showCsvImportDialog(context, filter: ImportFileFilter.xlsx);
-          case 'csv':
-            showCsvImportDialog(context, filter: ImportFileFilter.csv);
-        }
-      },
-      itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: 'grid',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.grid_on_rounded, size: 18),
-            title: Text('批量录入', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text(
-              '在表格里逐格敲分数，不需要文件',
-              style: TextStyle(fontSize: 11),
-            ),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'xlsx',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.table_view_rounded, size: 18),
-            title: Text('Excel 导入（.xlsx）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('自动跳过标题行，按课程名对齐列', style: TextStyle(fontSize: 11)),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'csv',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.description_outlined, size: 18),
-            title: Text('CSV 导入（.csv）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('通用文本格式，列顺序与导出一致', style: TextStyle(fontSize: 11)),
-          ),
-        ),
-      ],
-      child: _toolbarCard(
-        context: context,
-        icon: Icons.upload_file_rounded,
-        label: '导入成绩',
-        chevron: true,
-      ),
-    );
-  }
-
-  Widget _exportCard(
-    BuildContext context,
-    ColorScheme scheme,
-    StudentProvider provider,
-  ) {
-    final palette = context.palette;
-    return PopupMenuButton<String>(
-      tooltip: '导出成绩',
-      position: PopupMenuPosition.under,
-      onSelected: (value) {
-        if (value == 'xlsx') _export(provider);
-        if (value == 'csv') _export(provider, excel: false);
-      },
-      itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: 'xlsx',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.table_view_rounded, size: 18),
-            title: Text('导出为 Excel（.xlsx）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('列宽已适配，打开即完整显示', style: TextStyle(fontSize: 11)),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'csv',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.description_outlined, size: 18),
-            title: Text('导出为 CSV（.csv）', style: TextStyle(fontSize: 12.5)),
-            subtitle: Text('通用文本格式；Excel 打开后需手动调整列宽', style: TextStyle(fontSize: 11)),
-          ),
-        ),
-      ],
-      child: _toolbarCard(
-        context: context,
-        icon: Icons.file_download_rounded,
-        label: '导出成绩',
-        chevron: true,
-      ),
-    );
-  }
-
-  Widget _newStudentCard(BuildContext context, ColorScheme scheme) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => showStudentForm(context),
-        child: _toolbarCard(
-          context: context,
-          icon: Icons.add_rounded,
-          label: '新增学生',
-          emphasized: true,
-        ),
       ),
     );
   }
@@ -753,7 +516,6 @@ class StudentsPageState extends State<StudentsPage> {
       child: showLabel
           ? Container(
               height: 42,
-              width: _toolbarButtonWidth,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
@@ -763,7 +525,6 @@ class StudentsPageState extends State<StudentsPage> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.upload_file_rounded,
@@ -848,7 +609,6 @@ class StudentsPageState extends State<StudentsPage> {
       child: showLabel
           ? Container(
               height: 42,
-              width: _toolbarButtonWidth,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
@@ -858,7 +618,6 @@ class StudentsPageState extends State<StudentsPage> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.file_download_rounded,
@@ -1552,6 +1311,7 @@ class _StudentCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
+                          color: scheme.primary,
                         ),
                       ),
                     ),
@@ -1700,6 +1460,7 @@ class _StudentCard extends StatelessWidget {
                     AppIconAction(
                       icon: Icons.assignment_ind_outlined,
                       tooltip: '成绩单',
+                      color: scheme.primary,
                       onPressed: onReport,
                     ),
                     if (compact)
@@ -1930,6 +1691,7 @@ class _StudentRowState extends State<_StudentRow> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
+                          color: scheme.primary,
                         ),
                       ),
                     ),

@@ -557,11 +557,25 @@ class ExportService {
   /// 可导入的成绩单：CSV 与 Excel（.xlsx）。
   static bool _isImportablePath(String path) {
     final lower = path.toLowerCase();
-    return lower.endsWith('.csv') || lower.endsWith('.xlsx');
+    if (!lower.endsWith('.csv') && !lower.endsWith('.xlsx')) {
+      return false;
+    }
+    final name = p.basename(path);
+    // 程序自己导出的产物不作为「导入素材」：成绩单是排版后的表格，
+    // 备份是 JSON 管线用的，二者都不是「学号/姓名/年龄/班级+课程成绩」结构。
+    if (name.startsWith('备份_') || name.contains('成绩单')) {
+      return false;
+    }
+    return true;
   }
 
   static Future<List<File>> listCsvFiles() async {
-    final dirs = <Directory>{await ensureDirectory()};
+    // 顺序即优先级：先「输入示例」，再导出目录，最后兼容旧 export 目录。
+    final dirs = <Directory>[];
+    if (!AppStorage.isMobile) {
+      dirs.add(inputDirectory());
+    }
+    dirs.add(await ensureDirectory());
     if (!AppStorage.isMobile) {
       dirs.add(
         Directory(
@@ -570,25 +584,25 @@ class ExportService {
       );
       dirs.add(Directory(p.join(Directory.current.path, 'export')));
     }
-    final files = <File>[];
+    final ordered = <File>[];
+    final seen = <String>{};
     for (final dir in dirs) {
       try {
         if (!await dir.exists()) continue;
+        final batch = <File>[];
         await for (final entity in dir.list()) {
           if (entity is File && _isImportablePath(entity.path)) {
-            files.add(entity);
+            batch.add(entity);
           }
+        }
+        batch.sort((a, b) => p.basename(a.path).compareTo(p.basename(b.path)));
+        for (final file in batch) {
+          if (seen.add(file.path)) ordered.add(file);
         }
       } catch (_) {
         // 目录不可读时忽略
       }
     }
-    final unique = <String, File>{};
-    for (final f in files) {
-      unique[f.path] = f;
-    }
-    final result = unique.values.toList()
-      ..sort((a, b) => b.path.compareTo(a.path));
-    return result;
+    return ordered;
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -96,6 +97,38 @@ class ExportService {
     final candidate = Directory(p.join(executableDirectory.path, '输入示例'));
     if (candidate.existsSync()) return candidate;
     return outputDirectory();
+  }
+
+  /// 内置示例文件名（打包在 assets/samples 下）。
+  static const List<String> sampleFileNames = <String>[
+    'Excel批量导入示例.xlsx',
+    '新增学生示例.csv',
+  ];
+
+  /// 确保示例导入文件存在：缺失时从内置资源释放到 [inputDirectory]。
+  ///
+  /// 这样即使交付目录被裁剪、或只拷走了 exe，演示时仍能拿到样例文件。
+  static Future<Directory> ensureSampleFiles({bool overwrite = false}) async {
+    final dir = inputDirectory();
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    for (final name in sampleFileNames) {
+      final target = File(p.join(dir.path, name));
+      if (!overwrite && await target.exists() && await target.length() > 0) {
+        continue;
+      }
+      try {
+        final data = await rootBundle.load('assets/samples/$name');
+        await target.writeAsBytes(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          flush: true,
+        );
+      } catch (_) {
+        // 资源缺失时静默跳过，不影响其它流程
+      }
+    }
+    return dir;
   }
 
   /// 桌面端默认导出目录：

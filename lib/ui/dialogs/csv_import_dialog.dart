@@ -69,6 +69,11 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
       _loadingFiles = true;
       _error = null;
     });
+    // 桌面端：如果示例文件缺失（例如只拷了 exe 或交付目录被裁剪），
+    // 先把内置示例释放到输入目录，保证列表里一定有可导入的样例。
+    if (Platform.isWindows) {
+      await ExportService.ensureSampleFiles();
+    }
     final files = (await ExportService.listCsvFiles())
         .where(_accept)
         .toList(growable: false);
@@ -148,9 +153,14 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
   /// 桌面端：直接用资源管理器打开导出目录，方便把演示文件拖进去。
   Future<void> _openExportFolder() async {
     try {
-      // 便携包优先打开「输入示例」，没有则打开输出目录
-      final dir = ExportService.inputDirectory();
+      // 便携包优先打开「输入示例」，没有则打开输出目录；
+      // 打开前先把内置示例释放进去，避免出现「文件夹是空的」。
+      final dir = await ExportService.ensureSampleFiles();
       await dir.create(recursive: true);
+      final refreshed = await ExportService.listCsvFiles();
+      if (mounted) {
+        setState(() => _files = refreshed);
+      }
       if (Platform.isWindows) {
         await Process.run('explorer.exe', <String>[dir.path]);
       } else if (Platform.isMacOS) {

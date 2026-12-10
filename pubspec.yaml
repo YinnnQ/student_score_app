@@ -51,6 +51,8 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/fonts/NotoSansSC-OFL.txt
+    # 示例导入文件：运行时可释放到输入/导出目录，保证演示时一定有样例
+    - assets/samples/
 
   fonts:
     - family: Manrope

@@ -663,7 +663,7 @@ class DatabaseService {
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
-  /// 首次启动写入演示数据（144 名学生 / 6 个班级 × 5 门课程 × 3 次考试）。
+  /// 首次启动写入演示数据（9 个班级 × 48 人 = 432 名学生 / 8 门课程 × 3 次考试）。
   static Future<void> seedDemoData(
     DatabaseExecutor db, {
     bool clear = false,

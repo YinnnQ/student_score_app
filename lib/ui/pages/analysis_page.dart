@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/seed_data.dart';
+import '../dialogs/reset_demo_message.dart';
 import '../../models/analysis.dart';
 import '../../providers/student_provider.dart';
 import '../../services/analytics_service.dart';
@@ -23,7 +25,7 @@ class AnalysisPage extends StatelessWidget {
       context,
       title: '重置为演示数据',
       message:
-          '将清空当前数据并重新写入 3 个班级、28 名学生、5 门课程、3 次考试的演示数据。\n'
+          '${resetDemoIntro()}\n'
           '确认后会先自动留存安全备份；备份失败则取消重置。',
       confirmText: '备份并重置',
       danger: true,

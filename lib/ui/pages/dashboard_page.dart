@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/seed_data.dart';
+import '../dialogs/reset_demo_message.dart';
 import '../../core/app_info.dart';
 import '../../core/app_theme.dart';
 import '../widgets/hero_decor.dart';
@@ -36,7 +38,7 @@ class DashboardPage extends StatelessWidget {
     final ok = await showConfirmDialog(
       context,
       title: '重置为演示数据',
-      message: '将清空当前数据并重新写入 3 个班级、28 名学生、5 门课程、3 次考试的演示数据。是否继续？',
+      message: '${resetDemoIntro()}是否继续？',
       confirmText: '重置',
       danger: true,
       icon: Icons.settings_backup_restore_rounded,

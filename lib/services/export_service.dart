@@ -555,7 +555,11 @@ class ExportService {
   ///
   /// 移动端只扫描应用私有导出目录，避免访问其它目录触发权限问题。
   /// 可导入的成绩单：CSV 与 Excel（.xlsx）。
-  static bool _isImportablePath(String path) {
+  /// 判断某个文件能否作为导入素材出现在对话框里。
+  ///
+  /// 规则：只接受 `.csv` / `.xlsx`；排除程序自己导出的 `备份_*.json`
+  /// 与文件名含「成绩单」的成果文件（二者结构都不是「学号 + 各科成绩」）。
+  static bool isImportableImportFile(String path) {
     final lower = path.toLowerCase();
     if (!lower.endsWith('.csv') && !lower.endsWith('.xlsx')) {
       return false;
@@ -591,7 +595,7 @@ class ExportService {
         if (!await dir.exists()) continue;
         final batch = <File>[];
         await for (final entity in dir.list()) {
-          if (entity is File && _isImportablePath(entity.path)) {
+          if (entity is File && isImportableImportFile(entity.path)) {
             batch.add(entity);
           }
         }
